@@ -246,12 +246,14 @@
   .rainbow-arc { position: absolute; right: -40px; bottom: -74px; width: 420px; height: 210px; border-radius: 420px 420px 0 0; border-top: 18px solid #ff6a9f; border-left: 18px solid transparent; border-right: 18px solid transparent; opacity: .55; }
   .rainbow-arc:before { content: ''; position: absolute; inset: 13px 11px auto; height: 170px; border-radius: 360px 360px 0 0; border-top: 16px solid #ffd76a; }
   .rainbow-arc:after { content: ''; position: absolute; inset: 40px 38px auto; height: 125px; border-radius: 300px 300px 0 0; border-top: 15px solid #7fe0ff; }
-  .weekly-complete-panel { position: absolute; right: 18px; top: 18px; width: min(315px, calc(100% - 36px)); padding: 14px 16px; border-radius: 18px; background: rgba(255,255,255,.74); color: var(--ink); border: 2px solid rgba(255,255,255,.8); text-align: center; font-family: 'Emilys Candy', 'Gowun Dodum', sans-serif; font-weight: 700; }
+  .weekly-complete-panel { position: absolute; z-index: 3; right: 18px; top: 18px; width: min(315px, calc(100% - 36px)); padding: 14px 16px; border-radius: 18px; background: rgba(255,255,255,.74); color: var(--ink); border: 2px solid rgba(255,255,255,.8); text-align: center; font-family: 'Emilys Candy', 'Gowun Dodum', sans-serif; font-weight: 700; }
   .next-week-btn { display: none; width: 100%; margin: 4px 0 20px; padding: 15px 12px; border: 0; border-radius: 18px; color: #fff; background: linear-gradient(135deg,#f7a916,#ff8c00); font: 800 1.08rem 'Emilys Candy', 'Gowun Dodum', sans-serif; cursor: pointer; box-shadow: 0 6px 18px rgba(100,60,160,.3); animation: nextWeekPulse 1.8s ease-in-out infinite; }
   .next-week-btn:hover { opacity: .92; transform: translateY(-1px); }
   .next-week-btn:active { transform: translateY(0); }
   @keyframes nextWeekPulse { 0%,100% { box-shadow: 0 6px 18px rgba(100,60,160,.3); } 50% { box-shadow: 0 6px 26px rgba(255,140,0,.6); } }
-  .fairy-silhouettes { margin-top: 8px; display: flex; justify-content: center; gap: 4px; }
+  .fairy-silhouettes { margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; }
+  .skip-week-btn { margin-left: 4px; padding: 5px 9px; border: 0; border-radius: 999px; color: #fff; background: linear-gradient(135deg, var(--violet), var(--pink)); font: 800 .78rem 'Gowun Dodum', sans-serif; white-space: nowrap; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+  .skip-week-btn:hover { opacity: .9; }
   .fairy-dot { width: 24px; height: 34px; display: grid; place-items: center; opacity: .38; filter: grayscale(.65); }
   .fairy-dot.done { opacity: 1; filter: none; text-shadow: 0 0 10px rgba(255,255,255,.95); }
 
@@ -2313,7 +2315,9 @@ function renderWeeklySky() {
   sky.classList.toggle('complete', completeDays.length === 7);
   document.getElementById('castleCounter').textContent = completeDays.length === 7 ? '🌈 Magical weather complete!' : `${completeDays.length} / 7 fairies transformed`;
   document.getElementById('weeklySubtitle').textContent = completeDays.length === 7 ? '모든 Weather Fairy가 모여 Joy의 하늘에 무지개 축제가 열렸어요!' : '7명의 Weather Fairy가 모두 완성되면 무지개 축제가 열려요.';
-  document.getElementById('fairySilhouettes').innerHTML = DAYS.map(day => `<span class="fairy-dot ${isFairyComplete(day) ? 'done' : ''}">${FAIRIES[day].icon}</span>`).join('');
+  document.getElementById('fairySilhouettes').innerHTML = DAYS.map(day => `<span class="fairy-dot ${isFairyComplete(day) ? 'done' : ''}">${FAIRIES[day].icon}</span>`).join('')
+    // 7일을 다 못 채운 주도 다음 주로 넘길 수 있게 (7일 완성 시엔 아래 큰 버튼 사용)
+    + (completeDays.length < 7 ? '<button type="button" class="skip-week-btn" onclick="skipToNextWeek()">⏭ 다음 주로</button>' : '');
   document.getElementById('weatherPath').innerHTML = DAYS.map(day => `<button class="weather-step ${isFairyComplete(day) ? 'done' : ''}" title="${FAIRIES[day].name}" onclick="selectDay('${day}')">${FAIRIES[day].icon}</button>`).join('');
   // 이번 주 7일 완성 시 항상 '다음 주 시작하기' 버튼 노출 (파티 모달을 놓쳐도 넘어갈 수 있게)
   const nextWeekBtn = document.getElementById('nextWeekBtn');
@@ -2601,6 +2605,13 @@ function toggleTodo(idx) {
     const nowWeekDone = isWeekAllDone();
     setTimeout(() => nowWeekDone ? showPartyTime() : showFairyTransformed(), 650);
   }
+}
+
+function skipToNextWeek() {
+  const doneCount = DAYS.filter(isFairyComplete).length;
+  if (!confirm(`이번 주는 ${doneCount} / 7 요정 완성이에요.
+기록을 저장하고 다음 주로 넘길까요?`)) return;
+  recordWeekAndReset();
 }
 
 function recordWeekAndReset() {
