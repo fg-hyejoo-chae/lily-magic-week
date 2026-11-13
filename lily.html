@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
@@ -35,7 +35,7 @@
     -webkit-user-select: none;
     user-select: none;
   }
-  input { -webkit-user-select: text; user-select: text; }
+  input, textarea { -webkit-user-select: text; user-select: text; }
 
   .stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
   .star { position: absolute; color: white; opacity: 0; animation: twinkle 3.4s infinite; text-shadow: 0 0 12px rgba(255, 235, 165, 0.95); }
@@ -64,6 +64,7 @@
     position: relative; z-index: 5;
   }
   .room-header {
+    position: relative; z-index: 1;
     display: flex; align-items: center; justify-content: space-between;
     padding: 9px 10px 7px; background: rgba(0,0,0,.32);
     border-bottom: 1px solid rgba(255,255,255,.13); flex-shrink: 0;
@@ -97,8 +98,32 @@
   .room-nav-btn .rnb-icon { font-size: 1.1rem; line-height: 1; }
   .room-nav-btn .rnb-label { font: 700 0.46rem 'Emilys Candy', 'Gowun Dodum', sans-serif; color: rgba(255,255,255,.72); text-align: center; }
 
-  /* ── ROOM CANVAS ── */
-  .room-canvas { flex: 1; position: relative; overflow: hidden; }
+  /* ── 눈 내리기 (화면 스킨 영역만, 방 안쪽 제외) ── */
+  .snow-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; display: none; }
+  .snow-layer.on { display: block; }
+  .snow-sticky { position: sticky; top: 0; height: 0; z-index: -1; pointer-events: none; }
+  .snow-sticky .snow-layer { position: absolute; left: 0; right: 0; top: 0; height: 100vh; height: 100dvh; }
+  .snowflake { position: absolute; top: -8%; color: #fff; opacity: .9; text-shadow: 0 0 6px rgba(255,255,255,.9), 0 0 12px rgba(190,220,255,.7); animation: snowfall linear infinite, snowsway ease-in-out infinite alternate; will-change: transform; user-select: none; }
+  @keyframes snowfall { from { transform: translateY(0); } to { transform: translateY(118vh); } }
+  @keyframes snowsway { from { margin-left: 0; } to { margin-left: var(--sway, 24px); } }
+  .snow-toggle { background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); color: #fff; border-radius: 999px; font-size: .78rem; padding: 2px 8px; cursor: pointer; margin-left: 6px; line-height: 1.3; }
+  .snow-toggle.off { opacity: .45; filter: grayscale(1); }
+
+  /* ── 아바타 말풍선 ── */
+  .rmb-date { font-weight: 800; color: #4a3570; opacity: 1; letter-spacing: .2px; }
+  .rc-bubble { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, 4px) scale(.9); min-width: 72px; max-width: 260px; width: max-content; padding: 6px 12px 7px; border-radius: 14px; background: #fff; color: #4a3570; font: 700 .74rem 'Gowun Dodum', sans-serif; line-height: 1.3; text-align: center; box-shadow: 0 4px 14px rgba(60,30,110,.28); border: 2px solid #f3e6ff; opacity: 0; pointer-events: none; z-index: 60; transition: opacity .25s ease, transform .25s ease; white-space: nowrap; word-break: keep-all; }
+  .rc-bubble::after { content: ''; position: absolute; left: 50%; top: 100%; transform: translateX(-50%); border: 7px solid transparent; border-top-color: #fff; border-bottom: 0; }
+  .rc-bubble.show { opacity: 1; transform: translate(-50%, -8px) scale(1); }
+  .bubble-editor { margin-top: 14px; padding: 12px; border-radius: 14px; background: rgba(255,255,255,.55); border: 2px dashed rgba(157,110,255,.45); }
+  .bubble-editor h4 { margin: 0 0 6px; font: 700 .9rem 'Gowun Dodum', sans-serif; color: #5a3d8a; }
+  .bubble-editor small { display: block; color: #7a62a0; margin-bottom: 6px; font-size: .74rem; line-height: 1.4; }
+  .bubble-editor textarea { width: 100%; min-height: 110px; border-radius: 10px; border: 1.5px solid rgba(157,110,255,.4); padding: 8px; font: 600 .82rem 'Gowun Dodum', sans-serif; resize: vertical; box-sizing: border-box; }
+  .bubble-editor .be-row { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
+  .bubble-editor button { border: 0; border-radius: 999px; padding: 6px 14px; font: 700 .8rem 'Gowun Dodum', sans-serif; cursor: pointer; }
+  .bubble-editor .be-save { background: linear-gradient(135deg, #9d6eff, #ff7eb3); color: #fff; }
+  .bubble-editor .be-test { background: rgba(255,255,255,.9); color: #5a3d8a; border: 1.5px solid rgba(157,110,255,.4); }
+
+  /* ── ROOM CANVAS ── */  .room-canvas { flex: 1; position: relative; overflow: hidden; z-index: 1; }
 
   .rc-wall { position: absolute; top: 0; left: 0; right: 0; height: 57%; transition: background .5s; }
   .rc-floor { position: absolute; bottom: 0; left: 0; right: 0; height: 45%; transition: background .5s; }
@@ -215,6 +240,7 @@
 
   /* ── RIGHT 60%: Main scroll ── */
   .main-scroll {
+    position: relative; isolation: isolate;
     flex: 1; height: 100%; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
     background-color: #b784e8;
     background-image: url('lily2_assets/skin_right3.png');
@@ -581,8 +607,9 @@
 <div class="page-layout">
   <!-- ── LEFT 40%: Lily's Room Sidebar ── -->
   <aside class="room-sidebar" id="roomSidebar">
+    <div class="snow-layer" id="snowLeft"></div>
     <div class="room-header">
-      <span class="room-title-text">✨ Lily's Room</span>
+      <span class="room-title-text">✨ Lily's Room <button type="button" class="snow-toggle" id="snowToggle" onclick="toggleSnow()" title="눈 내리기 켜기/끄기">❄️</button></span>
       <span class="room-pts-badge" id="roomPtsBadge" ondblclick="resetRoomData()" style="cursor:pointer" title="더블클릭: 초기화">💰 0 pt</span>
     </div>
     <div class="room-body">
@@ -656,6 +683,7 @@
 
   <!-- ── RIGHT 60%: Main content ── -->
   <div class="main-scroll" id="mainScroll">
+  <div class="snow-sticky"><div class="snow-layer" id="snowRight"></div></div>
   <div class="container">
   <header>
     <div class="title-main">Lily's Wonderful Week</div>
@@ -719,7 +747,16 @@
           <button type="button" id="addBtn">Add ✨</button>
         </div>
         <div id="momList"></div>
-      </div>
+        <div class="bubble-editor" id="bubbleEditor">
+          <h4>💬 Lily 말풍선 멘트</h4>
+          <small>한 줄에 한 문장씩 적고 저장하면, 방 안의 Lily가 40초~1분마다 그중 하나를 골라 말풍선으로 말해요(기본 멘트와 섞여 나옴). 비워 두면 기본 멘트만 나와요. 10자 안팎이 읽기 좋아요.</small>
+          <textarea id="bubbleTextarea" placeholder="(예시) 회색 글씨는 예시예요. 여기에 직접 적어 주세요&#10;오늘도 화이팅!&#10;숙제를 꼼꼼히 하자" oninput="this.dataset.dirty=1"></textarea>
+          <div class="be-row">
+            <button type="button" class="be-save" onclick="saveBubbleMsgs()">저장 💾</button>
+            <button type="button" class="be-test" onclick="showBubble(pickBubble('auto'), 4000)">미리보기</button>
+            <small id="bubbleSavedNote" style="margin:0"></small>
+          </div>
+        </div>      </div>
       <div id="kidSection">
         <ul class="todo-list" id="kidList"></ul>
       </div>
@@ -845,6 +882,8 @@ const SHOP_ITEMS = [
   { id:'theme_forest',    emoji:'🍄', name:'마법 숲',      cat:'theme',     price:1250, desc:'반짝이는 마법의 숲속 방' },
   { id:'theme_starnight', emoji:'🌙', name:'별빛 밤하늘',  cat:'theme',     price:1500, desc:'쏟아지는 별들의 밤방' },
   { id:'theme_candy',     emoji:'🍭', name:'캔디 나라',    cat:'theme',     price:1250, desc:'달콤한 사탕으로 가득한 방' },
+  { id:'theme_winter',    emoji:'❄️', name:'겨울 눈밭',    cat:'theme',     price:1250, desc:'눈사람과 눈 내리는 겨울 숲' },
+  { id:'theme_xmasroom',  emoji:'🎄', name:'크리스마스 룸', cat:'theme',    price:1500, desc:'벽난로와 가랜드가 있는 따뜻한 방' },
   // ── 가구
   { id:'furn_canopybed',   emoji:'🛏️', name:'캐노피 침대',   cat:'furniture', price:1000, desc:'커튼이 드리운 공주풍 캐노피 침대' },
   { id:'furn_clock',       emoji:'🕐', name:'무지개 벽시계', cat:'furniture', price:380, desc:'반짝이는 무지개 무늬 벽시계' },
@@ -920,6 +959,24 @@ const SHOP_ITEMS = [
   { id:'av_hair_redribbon',    emoji:'🎀', name:'빨간 리본 헤어',  cat:'av_hair',   price:300, desc:'큼직한 빨간 리본 머리 장식' },
   { id:'av_acc_pompom',        emoji:'📣', name:'치어 폼폼',       cat:'av_acc',    price:280, desc:'양손에 드는 빨간 치어 폼폼' },
   { id:'av_shoes_flowershoes', emoji:'🌺', name:'꽃신',            cat:'av_shoes',  price:330, desc:'한복에 신는 예쁜 꽃신' },
+  // ── 겨울·크리스마스 (2026-11)
+  { id:'av_outfit_wintersuit', emoji:'🧥', name:'겨울 코트 정장',    cat:'av_outfit', price:700, desc:'퍼 카라 카멜 코트와 네이비 스커트' },
+  { id:'av_outfit_santa',      emoji:'🎅', name:'산타 원피스',       cat:'av_outfit', price:750, desc:'퍼 트림이 달린 빨간 산타 원피스' },
+  { id:'av_outfit_icequeen',   emoji:'❄️', name:'눈꽃 얼음 드레스',  cat:'av_outfit', price:900, desc:'눈꽃이 반짝이는 얼음 여왕 드레스' },
+  { id:'av_hair_beanie',       emoji:'🧶', name:'니트 비니',         cat:'av_hair',   price:300, desc:'폼폼 달린 포근한 니트 비니' },
+  { id:'av_hair_snowflake',    emoji:'❄️', name:'눈꽃 머리핀',       cat:'av_hair',   price:250, desc:'반짝이는 눈꽃 머리핀 한 쌍' },
+  { id:'av_hair_antlers',      emoji:'🦌', name:'루돌프 뿔 머리띠',  cat:'av_hair',   price:320, desc:'방울이 달린 루돌프 뿔 머리띠' },
+  { id:'av_acc_earmuffs',      emoji:'🎧', name:'분홍 귀마개',       cat:'av_acc',    price:280, desc:'복슬복슬 분홍 귀마개' },
+  { id:'av_acc_snowcrown',     emoji:'👑', name:'눈꽃 왕관',         cat:'av_hair',   price:600, desc:'얼음 크리스탈 눈꽃 티아라' },
+  { id:'av_shoes_uggboots',    emoji:'🥾', name:'어그 부츠',         cat:'av_shoes',  price:350, desc:'양털 카라 어그 부츠' },
+  { id:'av_shoes_santaboots',  emoji:'🎄', name:'산타 부츠',         cat:'av_shoes',  price:350, desc:'퍼 카라 빨간 산타 부츠' },
+  { id:'av_shoes_iceheels',    emoji:'🧊', name:'얼음 구두',         cat:'av_shoes',  price:450, desc:'눈꽃 장식 유리 구두' },
+  { id:'furn_igloo',           emoji:'🧊', name:'이글루',            cat:'furniture', price:900, desc:'안에 불빛이 켜진 얼음 이글루' },
+  { id:'furn_snowman',         emoji:'⛄', name:'눈사람',            cat:'furniture', price:500, desc:'빨간 목도리를 두른 눈사람' },
+  { id:'pet_rudolph',          emoji:'🦌', name:'아기 루돌프',       cat:'pet',       price:900, desc:'코가 빨간 아기 순록' },
+  { id:'food_gingerbread',     emoji:'🍪', name:'진저브레드 쿠키',   cat:'food',      price:200, desc:'아이싱으로 꾸민 진저브레드맨' },
+  { id:'food_buchedenoel',     emoji:'🍰', name:'크리스마스 케이크', cat:'food',      price:260, desc:'눈 덮인 통나무 모양 부쉬드노엘' },
+  { id:'food_wintersnack',     emoji:'🐟', name:'군고구마·붕어빵',   cat:'food',      price:180, desc:'김이 나는 겨울 간식 봉지' },
 ];
 
 let currentDay = 'Mon';
@@ -931,6 +988,7 @@ let points = 0;
 let shopOwned = [];
 let roomPlaced = [];
 let messages = [];
+let bubbleMsgs = []; // 엄마가 적어 둔 말풍선 멘트
 let msgIndex = -1; // -1 = 미초기화(로드 시 최신 쪽지로 설정)
 let currentShopCat = 'theme';
 let activeTheme = null;
@@ -951,6 +1009,7 @@ function applyParsed(parsed) {
     : ([...shopOwned].reverse().find(id => id.startsWith('theme_')) || null);
   itemPositions = (parsed.itemPositions && typeof parsed.itemPositions === 'object') ? parsed.itemPositions : {};
   messages = Array.isArray(parsed.messages) ? parsed.messages : [];
+  bubbleMsgs = Array.isArray(parsed.bubbleMsgs) ? parsed.bubbleMsgs.filter(s => typeof s === 'string') : [];
   if (msgIndex < 0 || msgIndex >= messages.length) msgIndex = messages.length - 1; // 최신 쪽지부터
   rewardedDays = Array.isArray(parsed.rewardedDays) ? parsed.rewardedDays : [];
   weekBonusGiven = !!parsed.weekBonusGiven;
@@ -998,7 +1057,7 @@ function loadData() {
 }
 
 function saveData() {
-  const payload = { data, history, points, shopOwned, roomPlaced, itemPositions, messages, rewardedDays, weekBonusGiven, activeTheme };
+  const payload = { data, history, points, shopOwned, roomPlaced, itemPositions, messages, rewardedDays, weekBonusGiven, activeTheme, bubbleMsgs };
   // Firebase 로드 전에는 localStorage만 업데이트 (race condition 방지)
   if (_firebaseLoaded) {
     db.ref(DB_REF).set(payload).catch(e => console.error('Firebase 저장 오류:', e));
@@ -1145,7 +1204,7 @@ function buildSceneSVG(unlockedItems) {
 
 /* ── Lily character (PNG 레이어 버전) ── */
 const AV_ASSETS = 'lily2_assets/';
-const PNG_THEMES = ['theme_spring','theme_ocean','theme_cloud','theme_forest','theme_starnight','theme_candy'];
+const PNG_THEMES = ['theme_spring','theme_ocean','theme_cloud','theme_forest','theme_starnight','theme_candy','theme_winter','theme_xmasroom'];
 const AV_FIT = {
   av_hair_bow:    { img:'av_hair_bow.png',    scale:0.443, ox:24.80, oy:-31.30 },
   av_hair_pink:   { img:'av_hair_band.png',   scale:0.803, scaleX:1.185, ox:0.00, oy:-10.30 },
@@ -1183,9 +1242,20 @@ const AV_FIT = {
   av_hair_redribbon:    { img:'av_hair_redribbon.png',    scale:0.374, scaleX:1.000, ox:24.40, oy:-30.80 },
   av_acc_pompom:        { img:'av_acc_pompom.png',        scale:0.990, scaleX:1.000, ox:0.00, oy:0.00 },
   av_shoes_flowershoes: { img:'av_shoes_flower2.png',     scale:0.930, scaleX:1.000, ox:0.00, oy:55.10 },
+  av_outfit_wintersuit: { img:'av_outfit_wintersuit.png', scale:0.771, scaleX:1.199, ox:0.80, oy:10.30 },
+  av_outfit_santa:      { img:'av_outfit_santa.png',      scale:0.801, scaleX:1.130, ox:0.40, oy:9.30 },
+  av_outfit_icequeen:   { img:'av_outfit_icequeen.png',   scale:0.896, scaleX:1.083, ox:0.00, oy:11.60 },
+  av_hair_beanie:       { img:'av_hair_beanie.png',       scale:0.669, scaleX:1.341, ox:0.40, oy:-23.20 },
+  av_hair_snowflake:    { img:'av_hair_snowflake.png',    scale:1.000, scaleX:1.000, ox:0.00, oy:0.00 },
+  av_hair_antlers:      { img:'av_hair_antlers.png',      scale:0.665, scaleX:1.377, ox:-1.70, oy:-15.10 },
+  av_acc_earmuffs:      { img:'av_acc_earmuffs.png',      scale:0.911, scaleX:1.166, ox:0.00, oy:-6.90 },
+  av_acc_snowcrown:     { img:'av_acc_snowcrown.png',     scale:0.669, scaleX:1.000, ox:0.00, oy:-46.70 },
+  av_shoes_uggboots:    { img:'av_shoes_uggboots.png',    scale:0.662, scaleX:1.095, ox:0.00, oy:16.50 },
+  av_shoes_santaboots:  { img:'av_shoes_santaboots.png',  scale:0.684, scaleX:1.000, ox:0.50, oy:15.60 },
+  av_shoes_iceheels:    { img:'av_shoes_iceheels.png',    scale:1.010, scaleX:1.000, ox:0.00, oy:0.00 },
 };
-const AV_HAIR_IDS = ['av_hair_bow','av_hair_pink','av_hair_star','av_hair_flower','av_hair_hanbokband','av_hair_redribbon'];
-const AV_ACC_IDS  = ['av_acc_tiara','av_acc_necklace','av_acc_glasses','av_acc_ribbon','av_bag_star','av_bag_flower','av_acc_shellpin','av_acc_witchhat','av_acc_pompom'];
+const AV_HAIR_IDS = ['av_hair_bow','av_hair_pink','av_hair_star','av_hair_flower','av_hair_hanbokband','av_hair_redribbon','av_hair_beanie','av_hair_snowflake','av_hair_antlers','av_acc_snowcrown'];
+const AV_ACC_IDS  = ['av_acc_tiara','av_acc_necklace','av_acc_glasses','av_acc_ribbon','av_bag_star','av_bag_flower','av_acc_shellpin','av_acc_witchhat','av_acc_pompom','av_acc_earmuffs'];
 
 function avLayer(id) {
   const f = AV_FIT[id];
@@ -1613,6 +1683,8 @@ const ROOM_THEMES = {
   theme_forest:    { wall:'#b8dca0', wall2:'#98c878', floor:'#7a5030', floor2:'#5a3018', base:'#3a1808', wp:['🍄','🌿','🍀'], glow:'#e9ffb0' },
   theme_starnight: { wall:'#0a0828', wall2:'#060520', floor:'#18104a', floor2:'#100838', base:'#080628', wp:['⭐','🌟','✨'], glow:'#ffe9a8' },
   theme_candy:     { wall:'#ffb8d8', wall2:'#ff90c0', floor:'#ffd890', floor2:'#ffb850', base:'#ff9030', wp:['🍭','🍬','🧁'], glow:'#fff5fb' },
+  theme_winter:    { wall:'#cfe0f5', wall2:'#a9c4ea', floor:'#eef4fb', floor2:'#d6e3f2', base:'#9fb8d8', wp:['❄️','⛄','✨'], glow:'#ffffff' },
+  theme_xmasroom:  { wall:'#f3e3c8', wall2:'#e6cfa6', floor:'#9a6a44', floor2:'#7a5032', base:'#5c3a22', wp:['🎄','🎁','🔔'], glow:'#fff1c2' },
 };
 
 function getActiveTheme() {
@@ -1791,8 +1863,8 @@ function sofaLampSVG() {
   </svg>`;
 }
 
-const PNG_PET_IDS = ['pet_cat','pet_rabbit','pet_hamster','pet_butterfly','pet_fox','pet_unicorn','pet_frog','pet_dragon','pet_penguin'];
-const PNG_FOOD_IDS = ['food_cake','food_cupcake','food_macaron','food_parfait','food_icecream'];
+const PNG_PET_IDS = ['pet_cat','pet_rabbit','pet_hamster','pet_butterfly','pet_fox','pet_unicorn','pet_frog','pet_dragon','pet_penguin','pet_rudolph'];
+const PNG_FOOD_IDS = ['food_cake','food_cupcake','food_macaron','food_parfait','food_icecream','food_gingerbread','food_buchedenoel','food_wintersnack'];
 const PNG_FURNITURE = {
   furn_canopybed:   { file:'furniture/furniture_bed.png',    w:150 },
   furn_clock:       { file:'furniture/furniture_clock.png',  w:70 },
@@ -1809,6 +1881,8 @@ const PNG_FURNITURE = {
   furn_stardrawer:      { file:'furniture/furniture_stardrawer.png',      w:110 },
   furn_starposter:      { file:'furniture/furniture_starposter.png',      w:110 },
   furn_wallshelf:       { file:'furniture/furniture_wallshelf.png',       w:66 },
+  furn_igloo:           { file:'furniture/furniture_igloo.png',           w:110 },
+  furn_snowman:         { file:'furniture/furniture_snowman.png',         w:110 },
 };
 
 function customItemIcon(id) {
@@ -1960,12 +2034,14 @@ function renderRoom() {
   const _rawPos = itemPositions['__lily__'] || { x: 28, y: 18 };
   const lilyPos = (_rawPos.x >= -100 && _rawPos.x <= 88 && _rawPos.y >= -100 && _rawPos.y <= 88) // 드래그 허용 범위와 동일
     ? _rawPos : (() => { itemPositions['__lily__'] = { x: 28, y: 18 }; saveData(); return { x: 28, y: 18 }; })();
-  html += `<div class="rc-lily rc-draggable" data-id="__lily__" style="left:${lilyPos.x}%;top:${lilyPos.y}%">${buildLilyAvatarImage(unlockedItems, avatarItems)}</div>`;
+  html += `<div class="rc-lily rc-draggable" data-id="__lily__" style="left:${lilyPos.x}%;top:${lilyPos.y}%">${buildLilyAvatarImage(unlockedItems, avatarItems)}<div class="rc-bubble" id="rcBubble"></div></div>`;
 
   scene.innerHTML = html;
 
   scene.querySelectorAll('.rc-draggable').forEach(el => makeDraggable(el, scene));
   scene.querySelectorAll('.rc-resize-btn').forEach(btn => makeResizable(btn, scene));
+  attachBubbleTap(scene.querySelector('.rc-lily'));
+  restoreBubble();
 }
 
 /* ── DRAG TO REPOSITION ── */
@@ -2199,7 +2275,7 @@ function renderMessages() {
   const msg = messages[msgIndex];
   const fromLabel = msg.from === 'mom' ? '👩 엄마' : '🧚 Lily';
   card.className = 'rmb-card';
-  card.innerHTML = `<div class="rmb-from">${fromLabel} · ${msg.date}</div>${msg.text}`;
+  card.innerHTML = `<div class="rmb-from">${fromLabel} · <b class="rmb-date">${msg.date}</b></div>${msg.text}`;
   if (nav) {
     nav.style.display = 'flex';
     counter.textContent = `${messages.length - msgIndex}/${messages.length}`; // 1 = 최신
@@ -2224,7 +2300,7 @@ function renderPointsAndRoom() {
 }
 
 /* ── 상점 카드 썸네일: PNG 아이템은 내용물만 잘라 정사각형 가운데 정렬한 thumbs/ 이미지 사용 ── */
-const SHOP_THUMB_IDS = new Set(["av_hair_bow","av_hair_pink","av_hair_star","av_hair_flower","av_outfit_princess","av_outfit_rainbow","av_outfit_galaxy","av_outfit_angel","av_outfit_witch","av_outfit_star","av_outfit_rose","av_outfit_ballet","av_outfit_sporty","av_outfit_school1","av_outfit_school2","av_acc_tiara","av_acc_necklace","av_acc_glasses","av_acc_ribbon","av_shoes_star","av_shoes_rainbow","av_shoes_flower","av_shoes_rainbow2","av_shoes_rose","av_shoes_star2","av_shoes_blackmaryjane","av_acc_shellpin","av_acc_witchhat","av_bag_star","av_bag_flower","av_outfit_cheer","av_outfit_hanbok","av_hair_hanbokband","av_hair_redribbon","av_acc_pompom","av_shoes_flowershoes","furn_canopybed","furn_clock","furn_pastelpiano","furn_teatable","furn_flowerstand","furn_closet","furn_springbookshelf","furn_springbox","furn_springtable","furn_starbed","furn_stargarland","furn_starsidetable","furn_stardrawer","furn_starposter","furn_wallshelf","pet_cat","pet_rabbit","pet_hamster","pet_butterfly","pet_fox","pet_unicorn","pet_frog","pet_dragon","pet_penguin","food_cake","food_cupcake","food_macaron","food_parfait","food_icecream"]);
+const SHOP_THUMB_IDS = new Set(["av_hair_bow","av_hair_pink","av_hair_star","av_hair_flower","av_outfit_princess","av_outfit_rainbow","av_outfit_galaxy","av_outfit_angel","av_outfit_witch","av_outfit_star","av_outfit_rose","av_outfit_ballet","av_outfit_sporty","av_outfit_school1","av_outfit_school2","av_acc_tiara","av_acc_necklace","av_acc_glasses","av_acc_ribbon","av_shoes_star","av_shoes_rainbow","av_shoes_flower","av_shoes_rainbow2","av_shoes_rose","av_shoes_star2","av_shoes_blackmaryjane","av_acc_shellpin","av_acc_witchhat","av_bag_star","av_bag_flower","av_outfit_cheer","av_outfit_hanbok","av_hair_hanbokband","av_hair_redribbon","av_acc_pompom","av_shoes_flowershoes","furn_canopybed","furn_clock","furn_pastelpiano","furn_teatable","furn_flowerstand","furn_closet","furn_springbookshelf","furn_springbox","furn_springtable","furn_starbed","furn_stargarland","furn_starsidetable","furn_stardrawer","furn_starposter","furn_wallshelf","pet_cat","pet_rabbit","pet_hamster","pet_butterfly","pet_fox","pet_unicorn","pet_frog","pet_dragon","pet_penguin","food_cake","food_cupcake","food_macaron","food_parfait","food_icecream","av_outfit_wintersuit","av_outfit_santa","av_outfit_icequeen","av_hair_beanie","av_hair_snowflake","av_hair_antlers","av_acc_earmuffs","av_acc_snowcrown","av_shoes_uggboots","av_shoes_santaboots","av_shoes_iceheels","furn_igloo","furn_snowman","pet_rudolph","food_gingerbread","food_buchedenoel","food_wintersnack"]);
 function shopIcon(item) {
   if (SHOP_THUMB_IDS.has(item.id)) return `<img src="${AV_ASSETS}thumbs/${item.id}.png" style="width:80px;height:80px;object-fit:contain;" alt="">`;
   return customItemIcon(item.id) || item.emoji;
@@ -2590,6 +2666,7 @@ function toggleTodo(idx) {
   }
   saveData();
   const now = taskCounts(currentDay);
+  if (todos[idx].done) bubbleOnDone(now.done, now.total);
   if (now.done > prevDone) {
     const itemIdx = Math.min(now.done - 1, MAX_TASKS - 1);
     newItemIdxForRender = itemIdx;
@@ -2695,6 +2772,8 @@ function render() {
   renderShop();
   renderCalendar();
   renderMessages();
+  renderBubbleEditor();
+  updateSnow();
 }
 
 document.querySelectorAll('.mode-btn').forEach(btn => {
@@ -2709,13 +2788,170 @@ document.getElementById('addBtn').onclick = addTodo;
 document.getElementById('closeCelebrationBtn').onclick = closeCelebration;
 document.getElementById('newTodoInput').addEventListener('keydown', e => { if (e.key === 'Enter') addTodo(); });
 
-createStars();
-createLilyBgStars();
+/* ══════════ 눈 내리기 (스킨 영역만) ══════════ */
+const SNOW_THEMES = ['theme_winter', 'theme_xmasroom'];
+function snowSeason() { const m = new Date().getMonth() + 1; return m >= 11 || m <= 2; }
+function snowUserOn() { try { return localStorage.getItem('lily_snow') !== 'off'; } catch (e) { return true; } }
+function snowShouldShow() { return snowUserOn() && (snowSeason() || SNOW_THEMES.includes(activeTheme)); }
+function buildFlakes(layer, count) {
+  if (!layer || layer.dataset.built) return;
+  const chars = ['❄', '❅', '❆', '•', '•', '✦'];
+  let html = '';
+  for (let i = 0; i < count; i++) {
+    const size = (0.45 + Math.random() * 0.9).toFixed(2);
+    const left = (Math.random() * 100).toFixed(1);
+    const dur = (9 + Math.random() * 9).toFixed(1);
+    const sway = (12 + Math.random() * 40).toFixed(0);
+    const swayDur = (2.5 + Math.random() * 3).toFixed(1);
+    const delay = (-Math.random() * 18).toFixed(1);
+    const op = (0.45 + Math.random() * 0.5).toFixed(2);
+    const ch = chars[Math.floor(Math.random() * chars.length)];
+    html += `<span class="snowflake" style="left:${left}%;font-size:${size}rem;opacity:${op};--sway:${sway}px;animation-duration:${dur}s,${swayDur}s;animation-delay:${delay}s,${delay}s">${ch}</span>`;
+  }
+  layer.innerHTML = html;
+  layer.dataset.built = '1';
+}
+function initSnow() {
+  buildFlakes(document.getElementById('snowLeft'), 34);
+  buildFlakes(document.getElementById('snowRight'), 48);
+  updateSnow();
+}
+function updateSnow() {
+  const on = snowShouldShow();
+  ['snowLeft', 'snowRight'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('on', on); });
+  const btn = document.getElementById('snowToggle');
+  if (btn) { btn.classList.toggle('off', !snowUserOn()); btn.style.display = (snowSeason() || SNOW_THEMES.includes(activeTheme)) ? '' : 'none'; }
+}
+function toggleSnow() {
+  try { localStorage.setItem('lily_snow', snowUserOn() ? 'off' : 'on'); } catch (e) {}
+  updateSnow();
+  showToast(snowUserOn() ? '❄️ 눈이 내려요' : '눈을 멈췄어요');
+}
+
+/* ══════════ Lily 말풍선 ══════════ */
+const BUBBLE_POOL = {
+  morning:   ['좋은 아침! 오늘도 화이팅 ☀️', '잘 잤어? 오늘 미션 같이 하자!', '아침 먹었어? 든든하게!', '기지개 쭉~ 오늘도 반짝이자 ✨'],
+  afternoon: ['숙제를 꼼꼼히 하자 📚', '한 가지씩 차근차근!', '물 한 잔 마시고 가자 💧', '집중하는 Lily 멋져!'],
+  evening:   ['오늘 할 일 다 했어? 확인해 보자', '저녁 먹고 조금만 더 힘내자!', '책 한 권 읽어 볼까? 📖', '내일 준비물도 챙겨 두자 🎒'],
+  night:     ['오늘 하루 수고했어 🌙', '이 닦고 푹 자자!', '내일도 좋은 하루가 될 거야', '잘 자, Lily 💜'],
+  progress:  ['벌써 {done}개나 했어! 대단해', '조금만 더 하면 끝이야!', '{left}개 남았어, 할 수 있어!', '포인트 {points}pt 모았어 💰'],
+  allDone:   ['오늘 미션 올 클리어! 최고야 🎉', '와, 전부 다 했어! 자랑스러워', '오늘의 요정이 완성됐어 ✨'],
+  done:      ['잘했어! 👏', '하나 더 끝! 멋져', '역시 Lily!', '+10pt 짭짤하다 💰', '이 기세로 쭉~'],
+  tap:       ['간지러워! 🤭', '오늘 내 옷 어때?', '방 꾸미기 재밌다~', '나랑 놀자!', '히히, 또 눌렀네?', '상점에 뭐 새로 왔나 보자'],
+  idle:      ['상점 구경 갈까?', '방을 더 예쁘게 꾸며 볼까?', '엄마한테 쪽지 써 볼까? 💌', '오늘 기분은 어때?'],
+  winter:    ['눈 온다! 같이 눈사람 만들자 ⛄', '따뜻하게 입어야 해', '핫초코 마시고 싶다 ☕', '겨울은 역시 포근해'],
+  xmas:      ['메리 크리스마스! 🎄', '산타 할아버지 오실까?', '선물은 뭐가 좋을까 🎁'],
+};
+const BUBBLE_ITEM_LINES = {
+  av_outfit_santa: '메리 크리스마스! 🎅', av_shoes_santaboots: '산타 부츠 신고 룰루랄라 🎄', av_shoes_uggboots: '어그 부츠 신으니 발이 따뜻해',
+  av_outfit_icequeen: '얼음 여왕 드레스 반짝반짝 ❄️', av_acc_snowcrown: '눈꽃 왕관 어때? 👑', av_hair_antlers: '나 루돌프 같지? 🦌',
+  av_hair_beanie: '비니 쓰니까 포근해 🧶', av_acc_earmuffs: '귀마개 복슬복슬~', av_outfit_wintersuit: '코트 입으니 어른 같지?',
+  pet_rudolph: '루돌프야, 같이 놀자!', furn_snowman: '눈사람 친구 안녕 ⛄', furn_igloo: '이글루 안은 따뜻할까?',
+};
+function bubbleFill(s) {
+  const { total, done } = taskCounts(currentDay);
+  return s.replace('{done}', done).replace('{left}', Math.max(0, total - done)).replace('{points}', points);
+}
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function daysToXmas() { const now = new Date(); const x = new Date(now.getFullYear(), 11, 25); const d = Math.ceil((x - now) / 86400000); return d; }
+let _recentBubbles = [], _lastAutoFromMom = false;
+function pickFresh(arr) {
+  // 최근에 나온 말은 피해서 고르기(전부 최근이면 아무거나)
+  const fresh = arr.filter(t => !_recentBubbles.includes(t));
+  const t = pick(fresh.length ? fresh : arr);
+  _recentBubbles.push(t); if (_recentBubbles.length > 6) _recentBubbles.shift();
+  return t;
+}
+function defaultBubbleCandidates() {
+  // 지금 상황에 맞는 기본 멘트 묶음들을 모아 두고, 묶음을 먼저 하나 고른 뒤 그 안에서 고름(한 종류에 쏠리지 않게)
+  const h = new Date().getHours();
+  const { total, done } = taskCounts(currentDay);
+  const groups = [];
+  if (total > 0 && done >= total) groups.push(BUBBLE_POOL.allDone);
+  else if (total > 0 && done > 0) groups.push(BUBBLE_POOL.progress.map(bubbleFill));
+  const xd = daysToXmas();
+  if (xd > 0 && xd <= 30) groups.push([xd === 1 ? '내일이 크리스마스야! 🎄' : `크리스마스까지 ${xd}일 남았어 🎄`]);
+  if (SNOW_THEMES.includes(activeTheme) || snowSeason()) groups.push(activeTheme === 'theme_xmasroom' ? BUBBLE_POOL.xmas : BUBBLE_POOL.winter);
+  const f = FAIRIES[currentDay];
+  groups.push([`오늘은 ${f.name}의 날 ${f.icon} 같이 모아 보자!`]);
+  if (h >= 5 && h < 12) groups.push(BUBBLE_POOL.morning);
+  else if (h >= 12 && h < 17) groups.push(BUBBLE_POOL.afternoon);
+  else if (h >= 17 && h < 21) groups.push(BUBBLE_POOL.evening);
+  else groups.push(BUBBLE_POOL.night);
+  groups.push(BUBBLE_POOL.idle);
+  const freshGroups = groups.filter(g => g.some(t => !_recentBubbles.includes(t)));
+  return pick(freshGroups.length ? freshGroups : groups);
+}
+function pickBubble(trigger) {
+  const { total, done } = taskCounts(currentDay);
+  if (trigger === 'tap') {
+    const worn = roomPlaced.filter(id => BUBBLE_ITEM_LINES[id]);
+    const r = Math.random();
+    if (worn.length && r < 0.3) return BUBBLE_ITEM_LINES[pick(worn)];
+    if (bubbleMsgs.length && r < 0.55) return pickFresh(bubbleMsgs);
+    return pickFresh(BUBBLE_POOL.tap);
+  }
+  if (trigger === 'done') return total > 0 && done >= total ? pick(BUBBLE_POOL.allDone) : pick(BUBBLE_POOL.done);
+  // auto: 엄마 멘트와 기본 멘트를 번갈아 섞기(직전이 엄마 멘트였으면 이번엔 기본 멘트가 나올 확률이 높게)
+  if (bubbleMsgs.length) {
+    const momTurn = Math.random() < (_lastAutoFromMom ? 0.3 : 0.7);
+    _lastAutoFromMom = momTurn;
+    if (momTurn) return pickFresh(bubbleMsgs);
+  } else _lastAutoFromMom = false;
+  return pickFresh(defaultBubbleCandidates());
+}
+let _bubbleText = '', _bubbleUntil = 0, _bubbleTimer = null;
+function showBubble(text, ms) {
+  if (!text) return;
+  _bubbleText = text; _bubbleUntil = Date.now() + (ms || 4000);
+  const el = document.getElementById('rcBubble');
+  if (!el) return;
+  el.textContent = text;
+  el.classList.add('show');
+  clearTimeout(_bubbleTimer);
+  _bubbleTimer = setTimeout(() => { el.classList.remove('show'); _bubbleUntil = 0; }, ms || 4000);
+}
+function restoreBubble() {
+  const el = document.getElementById('rcBubble');
+  if (!el) return;
+  if (Date.now() < _bubbleUntil) { el.textContent = _bubbleText; el.classList.add('show'); clearTimeout(_bubbleTimer); _bubbleTimer = setTimeout(() => { el.classList.remove('show'); _bubbleUntil = 0; }, _bubbleUntil - Date.now()); }
+}
+function bubbleOnDone() { setTimeout(() => showBubble(pickBubble('done'), 3500), 350); }
+function attachBubbleTap(el) {
+  if (!el) return;
+  let sx = 0, sy = 0, t0 = 0;
+  const down = e => { const p = e.touches ? e.touches[0] : e; sx = p.clientX; sy = p.clientY; t0 = Date.now(); };
+  const up = e => { const p = e.changedTouches ? e.changedTouches[0] : e; if (Math.abs(p.clientX - sx) < 8 && Math.abs(p.clientY - sy) < 8 && Date.now() - t0 < 600) showBubble(pickBubble('tap'), 3500); };
+  el.addEventListener('mousedown', down); el.addEventListener('mouseup', up);
+  el.addEventListener('touchstart', down, { passive: true }); el.addEventListener('touchend', up);
+}
+function startBubbleLoop() {
+  setTimeout(() => showBubble(pickBubble('auto'), 4500), 2500);
+  (function loop() { const wait = 40000 + Math.random() * 35000; setTimeout(() => { if (!document.hidden) showBubble(pickBubble('auto'), 4500); loop(); }, wait); })();
+}
+function renderBubbleEditor() {
+  const ta = document.getElementById('bubbleTextarea');
+  if (!ta || document.activeElement === ta || ta.dataset.dirty) return;
+  ta.value = bubbleMsgs.join('\n');
+}
+function saveBubbleMsgs() {
+  const ta = document.getElementById('bubbleTextarea');
+  bubbleMsgs = ta.value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 50);
+  delete ta.dataset.dirty;
+  saveData();
+  const note = document.getElementById('bubbleSavedNote');
+  if (note) { note.textContent = `저장했어요 (${bubbleMsgs.length}개)`; setTimeout(() => note.textContent = '', 2500); }
+  showBubble(bubbleMsgs.length ? pick(bubbleMsgs) : pickBubble('auto'), 4000);
+}
+
+createStars();createLilyBgStars();
 initCalendar();
 loadData();
 const todayIdx = (new Date().getDay() + 6) % 7;
 currentDay = DAYS[todayIdx];
 render();
+initSnow();
+startBubbleLoop();
 </script>
 </body>
 </html>
