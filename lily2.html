@@ -380,6 +380,14 @@
   .quiz-nav button { border: 0; border-radius: 999px; padding: 10px 18px; background: rgba(255,255,255,.85); color: var(--ink); font: 700 1rem 'Gowun Dodum', sans-serif; cursor: pointer; }
   .quiz-nav button:disabled { opacity: .35; cursor: default; }
   .quiz-meaning { font: 700 1.5rem 'Gowun Dodum', sans-serif; color: var(--violet); margin: 4px 0 6px; }
+  .qr-list { max-height: 62vh; overflow-y: auto; margin-top: 12px; display: grid; gap: 8px; text-align: left; }
+  .qr-row { background: rgba(255,255,255,.8); border-radius: 14px; padding: 9px 12px; }
+  .qr-row-top { display: flex; justify-content: space-between; font: 700 .78rem 'Gowun Dodum', sans-serif; opacity: .7; }
+  .qr-row-main { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+  .qr-row-speak { border: 0; background: none; font-size: 1rem; cursor: pointer; padding: 0; }
+  .qr-row-word { font: 700 1.35rem 'Emilys Candy', 'Gowun Dodum', cursive; color: var(--ink); }
+  .qr-row-mean { font: 700 1.05rem 'Gowun Dodum', sans-serif; color: var(--violet); }
+  .qr-row-ex { font: 500 .88rem 'Gowun Dodum', sans-serif; margin-top: 2px; opacity: .85; }
   .quiz-date { font: 700 .9rem 'Gowun Dodum', sans-serif; opacity: .7; }
   .quiz-badge { display: inline-block; padding: 3px 12px; border-radius: 999px; background: rgba(255,255,255,.8); font: 700 .85rem 'Gowun Dodum', sans-serif; margin-top: 6px; }
   .celebration { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 120; background: rgba(75,42,104,.58); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); padding: 18px; }
@@ -833,17 +841,8 @@
   <div class="quiz-box">
     <button class="quiz-close" id="quizReviewCloseBtn">✕</button>
     <h2>📚 이번 주 영단어 복습</h2>
-    <div class="quiz-date" id="qrDate"></div>
-    <div class="quiz-word" id="qrWord"></div>
-    <button class="quiz-speak" id="qrSpeakBtn">🔊 들어보기</button>
-    <div class="quiz-meaning" id="qrMeaning"></div>
-    <div class="quiz-example" id="qrExample"></div>
-    <div class="quiz-badge" id="qrBadge"></div>
-    <div class="quiz-nav">
-      <button id="qrPrevBtn">◀ 이전</button>
-      <span class="quiz-date" id="qrCount"></span>
-      <button id="qrNextBtn">다음 ▶</button>
-    </div>
+    <div class="quiz-date" id="qrCount"></div>
+    <div class="qr-list" id="qrList"></div>
   </div>
 </div>
 <div class="celebration" id="celebration">
@@ -3202,29 +3201,29 @@ function openQuizReview() {
   document.getElementById('quizReviewModal').classList.add('show');
 }
 function renderQuizReview() {
-  const it = _qrList[_qrIdx], todayKey = quizDateKey(new Date());
-  const solved = !!(quizLog[it.key] && quizLog[it.key].ok);
-  const isToday = it.key === todayKey;
-  const dayName = ['일', '월', '화', '수', '목', '금', '토'][it.d.getDay()];
-  document.getElementById('qrDate').textContent = `${it.d.getMonth() + 1}월 ${it.d.getDate()}일 (${dayName})${isToday ? ' · 오늘' : ''}`;
-  document.getElementById('qrWord').textContent = it.entry[0];
-  // 오늘 단어를 아직 못 맞혔으면 뜻을 가려 둔다 (복습 메뉴로 정답을 먼저 보지 않도록)
-  const hide = isToday && !solved;
-  document.getElementById('qrMeaning').textContent = hide ? '❓ 오늘의 퀴즈를 먼저 풀어요' : it.entry[1];
-  document.getElementById('qrExample').textContent = hide ? '' : it.entry[2];
-  document.getElementById('qrBadge').textContent = solved ? '⭐ 맞혔어요' : (isToday ? '아직 안 풀었어요' : '못 푼 날');
-  document.getElementById('qrCount').textContent = `${_qrIdx + 1} / ${_qrList.length}`;
-  document.getElementById('qrPrevBtn').disabled = _qrIdx === 0;
-  document.getElementById('qrNextBtn').disabled = _qrIdx === _qrList.length - 1;
+  const todayKey = quizDateKey(new Date());
+  const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+  document.getElementById('qrCount').textContent = `최근 7일 동안 나온 단어 ${_qrList.length}개`;
+  const box = document.getElementById('qrList');
+  // 최신 날짜가 위로
+  box.innerHTML = [..._qrList].reverse().map(it => {
+    const solved = !!(quizLog[it.key] && quizLog[it.key].ok);
+    const isToday = it.key === todayKey;
+    // 오늘 단어를 아직 못 맞혔으면 뜻을 가려 둔다 (복습 메뉴로 정답을 먼저 보지 않도록)
+    const hide = isToday && !solved;
+    return `<div class="qr-row">
+      <div class="qr-row-top"><span class="qr-row-date">${it.d.getMonth() + 1}/${it.d.getDate()} (${dayNames[it.d.getDay()]})${isToday ? ' · 오늘' : ''}</span><span class="qr-row-badge">${solved ? '⭐ 맞혔어요' : (isToday ? '아직 안 풀었어요' : '못 푼 날')}</span></div>
+      <div class="qr-row-main"><button class="qr-row-speak" data-w="${quizEsc(it.entry[0])}" title="들어보기">🔊</button><span class="qr-row-word">${quizEsc(it.entry[0])}</span><span class="qr-row-mean">${hide ? '❓ 오늘의 퀴즈를 먼저 풀어요' : quizEsc(it.entry[1])}</span></div>
+      ${hide ? '' : `<div class="qr-row-ex">${quizEsc(it.entry[2])}</div>`}
+    </div>`;
+  }).join('');
+  box.querySelectorAll('.qr-row-speak').forEach(b => { b.onclick = () => quizSpeak(b.dataset.w); });
 }
 document.getElementById('quizCloseBtn').onclick = closeQuiz;
 document.getElementById('quizDoneBtn').onclick = closeQuiz;
 document.getElementById('quizSpeakBtn').onclick = () => quizSpeak(document.getElementById('quizWord').textContent);
 document.getElementById('quizReviewBtn').onclick = openQuizReview;
 document.getElementById('quizReviewCloseBtn').onclick = () => document.getElementById('quizReviewModal').classList.remove('show');
-document.getElementById('qrSpeakBtn').onclick = () => quizSpeak(document.getElementById('qrWord').textContent);
-document.getElementById('qrPrevBtn').onclick = () => { if (_qrIdx > 0) { _qrIdx--; renderQuizReview(); } };
-document.getElementById('qrNextBtn').onclick = () => { if (_qrIdx < _qrList.length - 1) { _qrIdx++; renderQuizReview(); } };
 // 오프라인 등으로 Firebase 응답이 없을 때도 퀴즈가 뜨도록
 setTimeout(() => { if (!_firebaseLoaded) maybeShowQuiz(); }, 6000);
 
