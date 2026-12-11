@@ -359,6 +359,29 @@
 
   .toast { position: fixed; top: 78px; left: 50%; transform: translateX(-50%) translateY(-100px); z-index: 210; opacity: 0; transition: all .45s cubic-bezier(.34,1.56,.64,1); max-width: 92vw; white-space: nowrap; padding: 14px 20px; border-radius: 999px; background: linear-gradient(135deg, #fff4a7, #ff9dca); color: var(--ink); border: 3px solid white; box-shadow: 0 12px 28px rgba(85,45,122,.28); font: 700 1rem 'Emilys Candy', 'Gowun Dodum', sans-serif; }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  /* ── DAILY WORD QUIZ ── */
+  .quiz-menu-btn { min-height: 44px; border: 2px solid rgba(255,255,255,.68); border-radius: 999px; padding: 10px 18px; background: linear-gradient(135deg, rgba(255,244,181,.55), rgba(157,110,255,.45)); color: white; font: 700 1rem 'Emilys Candy', 'Gowun Dodum', sans-serif; cursor: pointer; }
+  .quiz-modal { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 130; background: rgba(75,42,104,.58); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .quiz-modal.show { display: flex; }
+  .quiz-box { position: relative; width: min(440px, 94vw); text-align: center; padding: 26px 22px 22px; border-radius: 24px; border: 3px solid white; background: linear-gradient(145deg, #fff8c8, #ffdced 42%, #dff5ff); color: var(--ink); box-shadow: 0 24px 60px rgba(63,36,120,.35); }
+  .quiz-box h2 { font-family: 'Emilys Candy', 'Gowun Dodum', cursive; color: var(--violet); font-size: 1.5rem; margin: 2px 0 4px; }
+  .quiz-sub { font: 700 .95rem 'Gowun Dodum', sans-serif; opacity: .8; margin-bottom: 12px; }
+  .quiz-word { font: 700 2.4rem 'Emilys Candy', 'Gowun Dodum', cursive; color: var(--ink); margin: 6px 0 2px; word-break: break-word; }
+  .quiz-speak { border: 0; background: rgba(255,255,255,.75); border-radius: 999px; padding: 6px 14px; font-size: 1rem; cursor: pointer; margin-bottom: 14px; }
+  .quiz-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .quiz-choice { min-height: 54px; border: 2px solid rgba(157,110,255,.45); border-radius: 16px; background: rgba(255,255,255,.85); color: var(--ink); font: 700 1.08rem 'Gowun Dodum', sans-serif; cursor: pointer; padding: 8px; }
+  .quiz-choice.wrong { background: #ffd9e0; border-color: #ff8aa5; opacity: .6; }
+  .quiz-choice.right { background: #d8f7dd; border-color: #5fcf80; }
+  .quiz-result { min-height: 1.6em; font: 700 1.05rem 'Gowun Dodum', sans-serif; margin-top: 12px; }
+  .quiz-example { font: 500 .98rem 'Gowun Dodum', sans-serif; margin-top: 6px; line-height: 1.5; }
+  .quiz-close { position: absolute; top: 8px; right: 12px; border: 0; background: none; font-size: 1.5rem; color: var(--ink); opacity: .55; cursor: pointer; }
+  .quiz-main-btn { border: 0; border-radius: 999px; padding: 12px 26px; margin-top: 14px; color: white; background: linear-gradient(135deg, var(--violet), var(--pink)); font: 700 1rem 'Emilys Candy', 'Gowun Dodum', sans-serif; cursor: pointer; }
+  .quiz-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; }
+  .quiz-nav button { border: 0; border-radius: 999px; padding: 10px 18px; background: rgba(255,255,255,.85); color: var(--ink); font: 700 1rem 'Gowun Dodum', sans-serif; cursor: pointer; }
+  .quiz-nav button:disabled { opacity: .35; cursor: default; }
+  .quiz-meaning { font: 700 1.5rem 'Gowun Dodum', sans-serif; color: var(--violet); margin: 4px 0 6px; }
+  .quiz-date { font: 700 .9rem 'Gowun Dodum', sans-serif; opacity: .7; }
+  .quiz-badge { display: inline-block; padding: 3px 12px; border-radius: 999px; background: rgba(255,255,255,.8); font: 700 .85rem 'Gowun Dodum', sans-serif; margin-top: 6px; }
   .celebration { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 120; background: rgba(75,42,104,.58); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); padding: 18px; }
   .celebration.show { display: flex; }
   .celebration-box { width: min(460px, 94vw); text-align: center; padding: 30px 24px; border-radius: 24px; border: 3px solid white; background: linear-gradient(145deg, #fff8c8, #ffdced 42%, #dff5ff); color: var(--ink); box-shadow: 0 24px 70px rgba(38,22,82,.32); animation: bounceIn .55s ease; }
@@ -694,6 +717,7 @@
   <div class="mode-switch">
     <button class="mode-btn active" data-mode="kid">🌈 Lily's Mode</button>
     <button class="mode-btn" data-mode="mom">🔒 Mom's Mode</button>
+    <button class="quiz-menu-btn" id="quizReviewBtn">📚 이번 주 영단어</button>
   </div>
 
   <section class="weekly-sky" id="weeklySky">
@@ -792,6 +816,36 @@
   </section>
 </div>
 
+<div class="quiz-modal" id="quizModal">
+  <div class="quiz-box">
+    <button class="quiz-close" id="quizCloseBtn" title="나중에 하기">✕</button>
+    <h2>✨ Today's Word ✨</h2>
+    <div class="quiz-sub">이 단어는 무슨 뜻일까요? 맞히면 +10 pt!</div>
+    <div class="quiz-word" id="quizWord"></div>
+    <button class="quiz-speak" id="quizSpeakBtn">🔊 들어보기</button>
+    <div class="quiz-choices" id="quizChoices"></div>
+    <div class="quiz-result" id="quizResult"></div>
+    <div class="quiz-example" id="quizExample"></div>
+    <button class="quiz-main-btn" id="quizDoneBtn" style="display:none">좋아요!</button>
+  </div>
+</div>
+<div class="quiz-modal" id="quizReviewModal">
+  <div class="quiz-box">
+    <button class="quiz-close" id="quizReviewCloseBtn">✕</button>
+    <h2>📚 이번 주 영단어 복습</h2>
+    <div class="quiz-date" id="qrDate"></div>
+    <div class="quiz-word" id="qrWord"></div>
+    <button class="quiz-speak" id="qrSpeakBtn">🔊 들어보기</button>
+    <div class="quiz-meaning" id="qrMeaning"></div>
+    <div class="quiz-example" id="qrExample"></div>
+    <div class="quiz-badge" id="qrBadge"></div>
+    <div class="quiz-nav">
+      <button id="qrPrevBtn">◀ 이전</button>
+      <span class="quiz-date" id="qrCount"></span>
+      <button id="qrNextBtn">다음 ▶</button>
+    </div>
+  </div>
+</div>
 <div class="celebration" id="celebration">
   <div class="celebration-box">
     <div style="font-size: 4rem;" id="celebrationEmoji">🌈🧚‍♀️✨</div>
@@ -995,6 +1049,7 @@ let activeTheme = null;
 let itemPositions = {};
 let rewardedDays = [];      // 이번 주에 +30 요정 보너스를 이미 받은 요일
 let weekBonusGiven = false; // 이번 주 +100 보너스 지급 여부
+let quizLog = {};           // 날짜별 영단어 퀴즈 기록 { 'YYYY-MM-DD': { w, ok, tries } }
 let _firebaseLoaded = false; // Firebase 첫 로드 완료 여부
 
 function applyParsed(parsed) {
@@ -1013,6 +1068,7 @@ function applyParsed(parsed) {
   if (msgIndex < 0 || msgIndex >= messages.length) msgIndex = messages.length - 1; // 최신 쪽지부터
   rewardedDays = Array.isArray(parsed.rewardedDays) ? parsed.rewardedDays : [];
   weekBonusGiven = !!parsed.weekBonusGiven;
+  quizLog = (parsed.quizLog && typeof parsed.quizLog === 'object') ? parsed.quizLog : {};
   DAYS.forEach(day => {
     if (!Array.isArray(data[day])) data[day] = [];
     data[day] = data[day].slice(0, MAX_TASKS).map(task => {
@@ -1053,11 +1109,12 @@ function loadData() {
     } else {
       _firebaseLoaded = true;
     }
+    maybeShowQuiz();
   });
 }
 
 function saveData() {
-  const payload = { data, history, points, shopOwned, roomPlaced, itemPositions, messages, rewardedDays, weekBonusGiven, activeTheme, bubbleMsgs };
+  const payload = { data, history, points, shopOwned, roomPlaced, itemPositions, messages, rewardedDays, weekBonusGiven, activeTheme, bubbleMsgs, quizLog };
   // Firebase 로드 전에는 localStorage만 업데이트 (race condition 방지)
   if (_firebaseLoaded) {
     db.ref(DB_REF).set(payload).catch(e => console.error('Firebase 저장 오류:', e));
@@ -2943,6 +3000,233 @@ function saveBubbleMsgs() {
   if (note) { note.textContent = `저장했어요 (${bubbleMsgs.length}개)`; setTimeout(() => note.textContent = '', 2500); }
   showBubble(bubbleMsgs.length ? pick(bubbleMsgs) : pickBubble('auto'), 4000);
 }
+
+
+/* ── DAILY WORD QUIZ (초등 4~5학년 영단어, 하루 한 문제) ── */
+const QUIZ_WORDS = [["weather", "날씨", "How is the weather today?"],
+  ["library", "도서관", "I read books in the library."],
+  ["kitchen", "부엌", "Mom is cooking in the kitchen."],
+  ["favorite", "가장 좋아하는", "My favorite color is pink."],
+  ["breakfast", "아침 식사", "I eat breakfast at seven."],
+  ["hungry", "배고픈", "I am hungry. Let's eat!"],
+  ["thirsty", "목마른", "I am thirsty. I want water."],
+  ["borrow", "빌리다", "Can I borrow your pencil?"],
+  ["weekend", "주말", "I play outside on the weekend."],
+  ["vacation", "방학, 휴가", "Winter vacation is coming."],
+  ["museum", "박물관", "We went to the museum."],
+  ["between", "~ 사이에", "The cat is between the boxes."],
+  ["science", "과학", "I like science class."],
+  ["classmate", "반 친구", "She is my classmate."],
+  ["festival", "축제", "The school festival is fun."],
+  ["dangerous", "위험한", "Don't run. It is dangerous."],
+  ["exercise", "운동(하다)", "I exercise every morning."],
+  ["healthy", "건강한", "Vegetables make you healthy."],
+  ["remember", "기억하다", "I remember your name."],
+  ["forget", "잊다", "Don't forget your umbrella."],
+  ["invite", "초대하다", "I will invite my friends."],
+  ["travel", "여행하다", "I want to travel to Jeju."],
+  ["island", "섬", "Jeju is a big island."],
+  ["mountain", "산", "We climbed the mountain."],
+  ["bridge", "다리", "We walked across the bridge."],
+  ["straight", "똑바로, 곧장", "Go straight and turn left."],
+  ["corner", "모퉁이", "The shop is on the corner."],
+  ["hospital", "병원", "The doctor works at a hospital."],
+  ["medicine", "약", "Take this medicine."],
+  ["headache", "두통", "I have a headache."],
+  ["subject", "과목", "What is your favorite subject?"],
+  ["history", "역사", "I am learning Korean history."],
+  ["future", "미래", "I want to be a vet in the future."],
+  ["practice", "연습하다", "I practice the piano every day."],
+  ["contest", "대회", "I joined a drawing contest."],
+  ["prize", "상", "She won the first prize."],
+  ["ticket", "표", "I have two movie tickets."],
+  ["station", "역", "Let's meet at the station."],
+  ["airport", "공항", "We took a taxi to the airport."],
+  ["subway", "지하철", "I go to school by subway."],
+  ["heavy", "무거운", "This bag is too heavy."],
+  ["cheap", "값이 싼", "This pencil is cheap."],
+  ["expensive", "비싼", "That bike is expensive."],
+  ["delicious", "맛있는", "This pizza is delicious."],
+  ["salty", "짠", "The soup is too salty."],
+  ["tired", "피곤한", "I am tired. I want to sleep."],
+  ["excited", "신이 난", "I am excited about the trip."],
+  ["worried", "걱정하는", "Don't be worried."],
+  ["nervous", "긴장한", "I was nervous before the test."],
+  ["proud", "자랑스러운", "I am proud of you."],
+  ["brave", "용감한", "The girl is very brave."],
+  ["honest", "정직한", "He is an honest boy."],
+  ["clever", "영리한", "My dog is very clever."],
+  ["quiet", "조용한", "Please be quiet in the library."],
+  ["noisy", "시끄러운", "The classroom is noisy."],
+  ["dirty", "더러운", "My shoes are dirty."],
+  ["early", "일찍", "I get up early."],
+  ["always", "항상", "I always brush my teeth."],
+  ["usually", "보통, 대개", "I usually walk to school."],
+  ["sometimes", "가끔", "I sometimes play chess."],
+  ["never", "절대 ~않다", "I never tell a lie."],
+  ["tomorrow", "내일", "See you tomorrow!"],
+  ["yesterday", "어제", "I played soccer yesterday."],
+  ["season", "계절", "My favorite season is winter."],
+  ["autumn", "가을", "Leaves fall in autumn."],
+  ["holiday", "휴일, 명절", "Chuseok is a big holiday."],
+  ["present", "선물", "This is a present for you."],
+  ["important", "중요한", "Sleep is very important."],
+  ["different", "다른", "We like different colors."],
+  ["special", "특별한", "Today is a special day."],
+  ["popular", "인기 있는", "This song is very popular."],
+  ["famous", "유명한", "She is a famous singer."],
+  ["beautiful", "아름다운", "What a beautiful rainbow!"],
+  ["wonderful", "아주 멋진", "We had a wonderful day."],
+  ["vegetable", "채소", "Carrots are vegetables."],
+  ["cousin", "사촌", "My cousin lives in Busan."],
+  ["neighbor", "이웃", "Our neighbor is very kind."],
+  ["garden", "정원", "Flowers grow in the garden."],
+  ["pocket", "주머니", "The key is in my pocket."],
+  ["umbrella", "우산", "Take your umbrella. It's raining."],
+  ["mirror", "거울", "I look in the mirror."],
+  ["blanket", "담요", "This blanket is warm."],
+  ["pillow", "베개", "My pillow is soft."],
+  ["ceiling", "천장", "There is a light on the ceiling."],
+  ["stairs", "계단", "Walk slowly on the stairs."],
+  ["closet", "옷장", "My coat is in the closet."],
+  ["address", "주소", "What is your address?"],
+  ["language", "언어", "English is a language."],
+  ["country", "나라", "Korea is my country."],
+  ["village", "마을", "My grandma lives in a small village."],
+  ["farmer", "농부", "The farmer grows rice."],
+  ["pilot", "조종사", "A pilot flies an airplane."],
+  ["scientist", "과학자", "A scientist studies nature."],
+  ["firefighter", "소방관", "A firefighter puts out fires."],
+  ["dentist", "치과 의사", "I went to the dentist."],
+  ["curious", "궁금한", "I am curious about space."],
+  ["lonely", "외로운", "The puppy looks lonely."],
+  ["surprised", "놀란", "I was surprised by the gift."],
+  ["careful", "조심하는", "Be careful! The floor is wet."],
+  ["gentle", "부드러운, 상냥한", "Be gentle with the kitten."],
+  ["choose", "고르다", "Choose one color."],
+  ["decide", "결정하다", "I can't decide what to eat."],
+  ["explain", "설명하다", "Can you explain this word?"],
+  ["answer", "대답(하다)", "I know the answer."],
+  ["question", "질문", "I have a question."],
+  ["arrive", "도착하다", "We will arrive at noon."],
+  ["leave", "떠나다", "The bus leaves at eight."],
+  ["carry", "나르다, 들다", "I can carry this box."],
+  ["climb", "오르다", "Monkeys climb trees."],
+  ["collect", "모으다", "I collect stickers."],
+  ["build", "짓다, 만들다", "Let's build a snowman."],
+  ["grow", "자라다, 기르다", "Plants grow in the sun."],
+  ["share", "나누다", "I share snacks with my friends."],
+  ["believe", "믿다", "I believe you."],
+  ["understand", "이해하다", "I understand the story."],
+  ["promise", "약속(하다)", "I promise to come early."],
+  ["enough", "충분한", "We have enough time."],
+  ["together", "함께", "Let's sing together."],
+  ["outside", "밖에", "Let's play outside."],
+  ["already", "이미, 벌써", "I already did my homework."]];
+const QUIZ_POINT = 10;
+const QUIZ_START = '2026-12-11'; // 퀴즈를 처음 낸 날
+function quizDateKey(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function quizDayNum(d) { return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); }
+// 날짜마다 정해진 단어 (같은 날은 어느 기기에서나 같은 단어, 120일 동안 겹치지 않음)
+function quizWordFor(d) { return QUIZ_WORDS[(quizDayNum(d) * 37 + 11) % QUIZ_WORDS.length]; }
+function quizSpeak(word) {
+  try { const u = new SpeechSynthesisUtterance(word); u.lang = 'en-US'; u.rate = .85; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
+}
+function quizEsc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+let _quizShownKey = null, _quizTries = 0;
+function maybeShowQuiz() {
+  const today = new Date(), key = quizDateKey(today);
+  if (currentMode !== 'kid' || _quizShownKey === key) return;
+  if (quizLog[key] && quizLog[key].ok) return;
+  _quizShownKey = key;
+  openQuiz();
+}
+function openQuiz() {
+  const today = new Date(), dn = quizDayNum(today), entry = quizWordFor(today);
+  const N = QUIZ_WORDS.length, myIdx = QUIZ_WORDS.indexOf(entry);
+  // 오답 보기 3개: 날짜로 정해지는 다른 단어의 뜻
+  const wrong = [];
+  for (let k = 1; wrong.length < 3 && k < 40; k++) {
+    const c = QUIZ_WORDS[(myIdx + k * 17 + dn * 5) % N];
+    if (c !== entry && c[1] !== entry[1] && !wrong.includes(c[1])) wrong.push(c[1]);
+  }
+  const choices = [entry[1], ...wrong];
+  for (let i = choices.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [choices[i], choices[j]] = [choices[j], choices[i]]; }
+  _quizTries = 0;
+  document.getElementById('quizWord').textContent = entry[0];
+  document.getElementById('quizResult').textContent = '';
+  document.getElementById('quizExample').textContent = '';
+  document.getElementById('quizDoneBtn').style.display = 'none';
+  const box = document.getElementById('quizChoices');
+  box.innerHTML = choices.map(c => `<button class="quiz-choice">${quizEsc(c)}</button>`).join('');
+  box.querySelectorAll('.quiz-choice').forEach(btn => {
+    btn.onclick = () => {
+      if (btn.disabled) return;
+      _quizTries++;
+      if (btn.textContent === entry[1]) {
+        btn.classList.add('right');
+        box.querySelectorAll('.quiz-choice').forEach(b => b.disabled = true);
+        const key = quizDateKey(new Date());
+        if (!(quizLog[key] && quizLog[key].ok)) {
+          quizLog[key] = { w: entry[0], ok: true, tries: _quizTries };
+          points += QUIZ_POINT;
+          saveData(); renderPointsAndRoom();
+          launchConfetti(40);
+        }
+        document.getElementById('quizResult').textContent = `🎉 정답! +${QUIZ_POINT} pt (총 ${points} pt)`;
+        document.getElementById('quizExample').innerHTML = `<strong>${quizEsc(entry[0])}</strong> = ${quizEsc(entry[1])}<br>${quizEsc(entry[2])}`;
+        document.getElementById('quizDoneBtn').style.display = '';
+        quizSpeak(entry[0]);
+      } else {
+        btn.classList.add('wrong'); btn.disabled = true;
+        document.getElementById('quizResult').textContent = '아쉬워요! 다시 골라 볼까요? 💪';
+      }
+    };
+  });
+  document.getElementById('quizModal').classList.add('show');
+}
+function closeQuiz() { document.getElementById('quizModal').classList.remove('show'); }
+
+// 이번 주 영단어 복습: 오늘 포함 최근 7일 동안 나온 단어를 한 장씩
+let _qrList = [], _qrIdx = 0;
+function openQuizReview() {
+  const now = new Date();
+  _qrList = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+    if (quizDateKey(d) < QUIZ_START) continue; // 퀴즈를 시작한 날부터만
+    _qrList.push({ d, key: quizDateKey(d), entry: quizWordFor(d) });
+  }
+  _qrIdx = _qrList.length - 1;
+  renderQuizReview();
+  document.getElementById('quizReviewModal').classList.add('show');
+}
+function renderQuizReview() {
+  const it = _qrList[_qrIdx], todayKey = quizDateKey(new Date());
+  const solved = !!(quizLog[it.key] && quizLog[it.key].ok);
+  const isToday = it.key === todayKey;
+  const dayName = ['일', '월', '화', '수', '목', '금', '토'][it.d.getDay()];
+  document.getElementById('qrDate').textContent = `${it.d.getMonth() + 1}월 ${it.d.getDate()}일 (${dayName})${isToday ? ' · 오늘' : ''}`;
+  document.getElementById('qrWord').textContent = it.entry[0];
+  // 오늘 단어를 아직 못 맞혔으면 뜻을 가려 둔다 (복습 메뉴로 정답을 먼저 보지 않도록)
+  const hide = isToday && !solved;
+  document.getElementById('qrMeaning').textContent = hide ? '❓ 오늘의 퀴즈를 먼저 풀어요' : it.entry[1];
+  document.getElementById('qrExample').textContent = hide ? '' : it.entry[2];
+  document.getElementById('qrBadge').textContent = solved ? '⭐ 맞혔어요' : (isToday ? '아직 안 풀었어요' : '못 푼 날');
+  document.getElementById('qrCount').textContent = `${_qrIdx + 1} / ${_qrList.length}`;
+  document.getElementById('qrPrevBtn').disabled = _qrIdx === 0;
+  document.getElementById('qrNextBtn').disabled = _qrIdx === _qrList.length - 1;
+}
+document.getElementById('quizCloseBtn').onclick = closeQuiz;
+document.getElementById('quizDoneBtn').onclick = closeQuiz;
+document.getElementById('quizSpeakBtn').onclick = () => quizSpeak(document.getElementById('quizWord').textContent);
+document.getElementById('quizReviewBtn').onclick = openQuizReview;
+document.getElementById('quizReviewCloseBtn').onclick = () => document.getElementById('quizReviewModal').classList.remove('show');
+document.getElementById('qrSpeakBtn').onclick = () => quizSpeak(document.getElementById('qrWord').textContent);
+document.getElementById('qrPrevBtn').onclick = () => { if (_qrIdx > 0) { _qrIdx--; renderQuizReview(); } };
+document.getElementById('qrNextBtn').onclick = () => { if (_qrIdx < _qrList.length - 1) { _qrIdx++; renderQuizReview(); } };
+// 오프라인 등으로 Firebase 응답이 없을 때도 퀴즈가 뜨도록
+setTimeout(() => { if (!_firebaseLoaded) maybeShowQuiz(); }, 6000);
 
 createStars();createLilyBgStars();
 initCalendar();
