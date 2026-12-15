@@ -937,6 +937,8 @@ const SHOP_ITEMS = [
   { id:'theme_candy',     emoji:'🍭', name:'캔디 나라',    cat:'theme',     price:1250, desc:'달콤한 사탕으로 가득한 방' },
   { id:'theme_winter',    emoji:'❄️', name:'겨울 눈밭',    cat:'theme',     price:1250, desc:'눈사람과 눈 내리는 겨울 숲' },
   { id:'theme_xmasroom',  emoji:'🎄', name:'크리스마스 룸', cat:'theme',    price:1500, desc:'벽난로와 가랜드가 있는 따뜻한 방' },
+  { id:'theme_skycafe',   emoji:'☁️', name:'시나모롤룸',   cat:'theme',     price:1750, desc:'구름 조명과 캐노피 침대가 있는 하늘빛 방' },
+  { id:'theme_gothcute',  emoji:'🖤', name:'쿠로미룸',     cat:'theme',     price:1750, desc:'리본과 레이스가 가득한 보랏빛 방' },
   // ── 가구
   { id:'furn_canopybed',   emoji:'🛏️', name:'캐노피 침대',   cat:'furniture', price:1000, desc:'커튼이 드리운 공주풍 캐노피 침대' },
   { id:'furn_clock',       emoji:'🕐', name:'무지개 벽시계', cat:'furniture', price:380, desc:'반짝이는 무지개 무늬 벽시계' },
@@ -1260,7 +1262,7 @@ function buildSceneSVG(unlockedItems) {
 
 /* ── Lily character (PNG 레이어 버전) ── */
 const AV_ASSETS = 'lily2_assets/';
-const PNG_THEMES = ['theme_spring','theme_ocean','theme_cloud','theme_forest','theme_starnight','theme_candy','theme_winter','theme_xmasroom'];
+const PNG_THEMES = ['theme_spring','theme_ocean','theme_cloud','theme_forest','theme_starnight','theme_candy','theme_winter','theme_xmasroom','theme_skycafe','theme_gothcute'];
 const AV_FIT = {
   av_hair_bow:    { img:'av_hair_bow.png',    scale:0.443, ox:24.80, oy:-31.30 },
   av_hair_pink:   { img:'av_hair_band.png',   scale:0.803, scaleX:1.185, ox:0.00, oy:-10.30 },
@@ -1741,6 +1743,8 @@ const ROOM_THEMES = {
   theme_candy:     { wall:'#ffb8d8', wall2:'#ff90c0', floor:'#ffd890', floor2:'#ffb850', base:'#ff9030', wp:['🍭','🍬','🧁'], glow:'#fff5fb' },
   theme_winter:    { wall:'#cfe0f5', wall2:'#a9c4ea', floor:'#eef4fb', floor2:'#d6e3f2', base:'#9fb8d8', wp:['❄️','⛄','✨'], glow:'#ffffff' },
   theme_xmasroom:  { wall:'#f3e3c8', wall2:'#e6cfa6', floor:'#9a6a44', floor2:'#7a5032', base:'#5c3a22', wp:['🎄','🎁','🔔'], glow:'#fff1c2' },
+  theme_skycafe:   { wall:'#cfe6f7', wall2:'#b4d6ee', floor:'#f1f1f6', floor2:'#dedfea', base:'#c9d3e2', wp:['☁️','⭐','🎀'], glow:'#fff8e0' },
+  theme_gothcute:  { wall:'#8a709c', wall2:'#6c5480', floor:'#4a3a58', floor2:'#2e2438', base:'#241c2c', wp:['🖤','🎀','🦇'], glow:'#ffc4ec' },
 };
 
 function getActiveTheme() {
