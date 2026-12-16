@@ -937,9 +937,9 @@ const SHOP_ITEMS = [
   { id:'theme_candy',     emoji:'🍭', name:'캔디 나라',    cat:'theme',     price:1250, desc:'달콤한 사탕으로 가득한 방' },
   { id:'theme_winter',    emoji:'❄️', name:'겨울 눈밭',    cat:'theme',     price:1250, desc:'눈사람과 눈 내리는 겨울 숲' },
   { id:'theme_xmasroom',  emoji:'🎄', name:'크리스마스 룸', cat:'theme',    price:1500, desc:'벽난로와 가랜드가 있는 따뜻한 방' },
-  { id:'theme_skycafe',   emoji:'☁️', name:'시나모롤룸',   cat:'theme',     price:1750, desc:'구름 조명과 캐노피 침대가 있는 하늘빛 방' },
-  { id:'theme_twinstar',  emoji:'🌟', name:'트윈스타룸',   cat:'theme',     price:1750, desc:'초승달 침대와 별 가랜드가 있는 파스텔 방' },
-  { id:'theme_gothcute',  emoji:'🖤', name:'쿠로미룸',     cat:'theme',     price:1750, desc:'리본과 레이스가 가득한 보랏빛 방' },
+  { id:'theme_skycafe',   emoji:'☁️', name:'시나모롤룸',   cat:'theme',     price:1750, added:'2026-12-15', desc:'구름 벽지와 구름 전구가 있는 하늘빛 방' },
+  { id:'theme_twinstar',  emoji:'🌟', name:'트윈스타룸',   cat:'theme',     price:1750, added:'2026-12-15', desc:'별 가랜드와 둥근 창이 있는 파스텔 방' },
+  { id:'theme_gothcute',  emoji:'🖤', name:'쿠로미룸',     cat:'theme',     price:1750, added:'2026-12-15', desc:'리본과 레이스 가랜드가 걸린 보랏빛 방' },
   // ── 가구
   { id:'furn_canopybed',   emoji:'🛏️', name:'캐노피 침대',   cat:'furniture', price:1000, desc:'커튼이 드리운 공주풍 캐노피 침대' },
   { id:'furn_clock',       emoji:'🕐', name:'무지개 벽시계', cat:'furniture', price:380, desc:'반짝이는 무지개 무늬 벽시계' },
@@ -1029,6 +1029,41 @@ const SHOP_ITEMS = [
   { id:'av_shoes_iceheels',    emoji:'🧊', name:'얼음 구두',         cat:'av_shoes',  price:450, desc:'눈꽃 장식 유리 구두' },
   { id:'furn_igloo',           emoji:'🧊', name:'이글루',            cat:'furniture', price:900, desc:'안에 불빛이 켜진 얼음 이글루' },
   { id:'furn_snowman',         emoji:'⛄', name:'눈사람',            cat:'furniture', price:500, desc:'빨간 목도리를 두른 눈사람' },
+  // ── 2026-12-16 하늘빛·보랏빛 방에 어울리는 원피스와 머리띠
+  { id:'av_outfit_skycloud', emoji:'☁️', name:'구름 원피스', cat:'av_outfit', price:800, added:'2026-12-16', desc:'구름과 별이 내려앉은 하늘빛 원피스' },
+  { id:'av_hair_skycloud', emoji:'☁️', name:'구름 머리띠', cat:'av_hair', price:320, added:'2026-12-16', desc:'폭신한 구름과 별 참이 달린 하늘빛 머리띠' },
+  { id:'av_outfit_gothcute', emoji:'🦇', name:'박쥐 리본 원피스', cat:'av_outfit', price:800, added:'2026-12-16', desc:'핑크 리본과 보라 박쥐 무늬의 검정 원피스' },
+  { id:'av_hair_gothcute', emoji:'🎀', name:'레이스 리본 머리띠', cat:'av_hair', price:320, added:'2026-12-16', desc:'보라 리본과 하트가 달린 검정 레이스 머리띠' },
+  { id:'av_shoes_skycloud', emoji:'☁️', name:'구름 구두', cat:'av_shoes', price:400, added:'2026-12-16', desc:'구름 장식과 프릴 양말이 달린 하늘빛 구두' },
+  { id:'av_shoes_gothcute', emoji:'🦇', name:'박쥐 날개 구두', cat:'av_shoes', price:400, added:'2026-12-16', desc:'박쥐 날개와 하트 버클이 달린 검정 구두' },
+  // ── 2026-12-16 하늘빛·파스텔 별·보랏빛 방에서 떼어 낸 가구
+  { id:'furn_skybed', emoji:'🛏️', name:'구름 캐노피 침대', cat:'furniture', price:1000, added:'2026-12-16', desc:'하늘색 프릴 커튼이 달린 캐노피 침대' },
+  { id:'furn_skytable', emoji:'🤍', name:'하얀 원형 테이블', cat:'furniture', price:500, added:'2026-12-16', desc:'곡선 다리가 예쁜 하얀 테이블' },
+  { id:'furn_skychair', emoji:'🎀', name:'리본 의자', cat:'furniture', price:400, added:'2026-12-16', desc:'분홍 리본이 달린 하늘색 의자' },
+  { id:'furn_skyshelf', emoji:'☁️', name:'구름 찻잔 선반', cat:'furniture', price:480, added:'2026-12-16', desc:'찻주전자와 화분이 놓인 구름 선반' },
+  { id:'furn_skymirror', emoji:'🪞', name:'리본 타원 거울', cat:'furniture', price:450, added:'2026-12-16', desc:'분홍 리본 장식의 타원 거울' },
+  { id:'furn_skymobile', emoji:'🎐', name:'구름 모빌', cat:'furniture', price:400, added:'2026-12-16', desc:'구름과 별이 흔들리는 모빌' },
+  { id:'furn_skylights', emoji:'💡', name:'구름 전구 가랜드', cat:'furniture', price:300, added:'2026-12-16', desc:'구름 모양 전구가 반짝이는 가랜드' },
+  { id:'furn_skyrug', emoji:'☁️', name:'구름 러그', cat:'furniture', price:350, added:'2026-12-16', desc:'폭신폭신한 구름 모양 러그' },
+  { id:'furn_skyslippers', emoji:'🩵', name:'리본 털 슬리퍼', cat:'furniture', price:200, added:'2026-12-16', desc:'하늘색 리본이 달린 털 슬리퍼' },
+  { id:'furn_moonbed', emoji:'🌙', name:'초승달 캐노피 침대', cat:'furniture', price:1100, added:'2026-12-16', desc:'초승달 모양의 반짝이는 캐노피 침대' },
+  { id:'furn_startable', emoji:'⭐', name:'별 테이블', cat:'furniture', price:600, added:'2026-12-16', desc:'쿠키와 찻잔이 놓인 별 모양 테이블' },
+  { id:'furn_starrug', emoji:'✨', name:'별 구름 러그', cat:'furniture', price:350, added:'2026-12-16', desc:'별이 콕콕 박힌 구름 러그' },
+  { id:'furn_rainbowshelf', emoji:'🌈', name:'무지개 선반', cat:'furniture', price:500, added:'2026-12-16', desc:'책과 요술봉이 놓인 무지개 선반' },
+  { id:'furn_cloudshelf', emoji:'🌙', name:'달 구름 선반', cat:'furniture', price:480, added:'2026-12-16', desc:'달과 선물 상자가 놓인 구름 선반' },
+  { id:'furn_starlamp', emoji:'🌟', name:'별 조명', cat:'furniture', price:450, added:'2026-12-16', desc:'포근하게 빛나는 별 모양 조명' },
+  { id:'furn_starmobile', emoji:'🎐', name:'별 구름 모빌', cat:'furniture', price:400, added:'2026-12-16', desc:'별과 달이 매달린 모빌' },
+  { id:'furn_rainbowgarland', emoji:'🎀', name:'무지개 별 가랜드', cat:'furniture', price:300, added:'2026-12-16', desc:'별똥별과 리본이 이어진 가랜드' },
+  { id:'furn_starslippers', emoji:'⭐', name:'별 슬리퍼', cat:'furniture', price:200, added:'2026-12-16', desc:'노란 별이 달린 파스텔 슬리퍼' },
+  { id:'furn_lacebed', emoji:'🖤', name:'레이스 리본 침대', cat:'furniture', price:1000, added:'2026-12-16', desc:'검은 레이스와 분홍 리본의 보랏빛 침대' },
+  { id:'furn_gothtable', emoji:'🧁', name:'컵케이크 테이블', cat:'furniture', price:600, added:'2026-12-16', desc:'컵케이크와 찻주전자가 놓인 원형 테이블' },
+  { id:'furn_pinkrug', emoji:'💗', name:'핑크 털 러그', cat:'furniture', price:350, added:'2026-12-16', desc:'보송보송한 분홍 원형 러그' },
+  { id:'furn_batshelf', emoji:'🦇', name:'박쥐 선반', cat:'furniture', price:500, added:'2026-12-16', desc:'마법 물약과 책이 놓인 박쥐 선반' },
+  { id:'furn_heartmirror', emoji:'🪞', name:'하트 거울', cat:'furniture', price:450, added:'2026-12-16', desc:'분홍 리본이 달린 하트 거울' },
+  { id:'furn_neonheart', emoji:'💖', name:'날개 하트 네온', cat:'furniture', price:400, added:'2026-12-16', desc:'분홍빛으로 빛나는 날개 하트 네온사인' },
+  { id:'furn_batlamp', emoji:'🦇', name:'박쥐 스탠드', cat:'furniture', price:450, added:'2026-12-16', desc:'박쥐 날개가 달린 스탠드 조명' },
+  { id:'furn_lacegarland', emoji:'🎀', name:'레이스 리본 가랜드', cat:'furniture', price:300, added:'2026-12-16', desc:'달과 별이 매달린 레이스 가랜드' },
+  { id:'furn_ribbonslippers', emoji:'🎀', name:'리본 슬리퍼', cat:'furniture', price:200, added:'2026-12-16', desc:'분홍 리본이 달린 털 슬리퍼' },
   { id:'pet_rudolph',          emoji:'🦌', name:'아기 루돌프',       cat:'pet',       price:900, desc:'코가 빨간 아기 순록' },
   { id:'food_gingerbread',     emoji:'🍪', name:'진저브레드 쿠키',   cat:'food',      price:200, desc:'아이싱으로 꾸민 진저브레드맨' },
   { id:'food_buchedenoel',     emoji:'🍰', name:'크리스마스 케이크', cat:'food',      price:260, desc:'눈 덮인 통나무 모양 부쉬드노엘' },
@@ -1312,8 +1347,14 @@ const AV_FIT = {
   av_shoes_uggboots:    { img:'av_shoes_uggboots.png',    scale:0.662, scaleX:1.095, ox:0.00, oy:16.50 },
   av_shoes_santaboots:  { img:'av_shoes_santaboots.png',  scale:0.684, scaleX:1.000, ox:0.50, oy:15.60 },
   av_shoes_iceheels:    { img:'av_shoes_iceheels.png',    scale:1.010, scaleX:1.000, ox:0.00, oy:0.00 },
+  av_outfit_skycloud: { img:'av_outfit_skycloud.png', scale:1.000, scaleX:1.000, ox:0.00, oy:0.00 },
+  av_hair_skycloud: { img:'av_hair_skycloud.png', scale:1.000, scaleX:1.000, ox:0.00, oy:0.00 },
+  av_outfit_gothcute: { img:'av_outfit_gothcute.png', scale:1.000, scaleX:1.000, ox:0.00, oy:0.00 },
+  av_hair_gothcute: { img:'av_hair_gothcute.png', scale:1.000, scaleX:1.000, ox:1.30, oy:-1.40 },
+  av_shoes_skycloud: { img:'av_shoes_skycloud.png', scale:1.000, scaleX:1.000, ox:0.00, oy:0.00 },
+  av_shoes_gothcute: { img:'av_shoes_gothcute.png', scale:1.000, scaleX:1.000, ox:0.00, oy:0.00 },
 };
-const AV_HAIR_IDS = ['av_hair_bow','av_hair_pink','av_hair_star','av_hair_flower','av_hair_hanbokband','av_hair_redribbon','av_hair_beanie','av_hair_snowflake','av_hair_antlers','av_acc_snowcrown'];
+const AV_HAIR_IDS = ['av_hair_bow','av_hair_pink','av_hair_star','av_hair_flower','av_hair_hanbokband','av_hair_redribbon','av_hair_beanie','av_hair_snowflake','av_hair_antlers','av_acc_snowcrown','av_hair_skycloud','av_hair_gothcute'];
 const AV_ACC_IDS  = ['av_acc_tiara','av_acc_necklace','av_acc_glasses','av_acc_ribbon','av_bag_star','av_bag_flower','av_acc_shellpin','av_acc_witchhat','av_acc_pompom','av_acc_earmuffs'];
 
 function avLayer(id) {
@@ -1766,7 +1807,7 @@ function getItemZone(item) {
   if (item.cat === 'theme') return 'bg';
   if (AVATAR_CATS.includes(item.cat)) return 'avatar';
   if (item.cat === 'pet') return 'pet';
-  if (item.cat === 'furniture') return ['furn_stargarland','furn_starposter','furn_wallshelf'].includes(item.id) ? 'wall' : 'floor';
+  if (item.cat === 'furniture') return ['furn_stargarland','furn_starposter','furn_wallshelf','furn_skyshelf','furn_skymirror','furn_skymobile','furn_skylights','furn_rainbowshelf','furn_cloudshelf','furn_starmobile','furn_rainbowgarland','furn_batshelf','furn_heartmirror','furn_neonheart','furn_lacegarland'].includes(item.id) ? 'wall' : 'floor';
   if (item.cat === 'food') return 'floor';
   if (item.cat === 'deco') {
     return ['deco_blossom','deco_mobile','deco_painting','deco_rainbow','deco_balloon','deco_crystal','deco_clock'].includes(item.id) ? 'wall' : 'floor';
@@ -1945,6 +1986,33 @@ const PNG_FURNITURE = {
   furn_wallshelf:       { file:'furniture/furniture_wallshelf.png',       w:66 },
   furn_igloo:           { file:'furniture/furniture_igloo.png',           w:110 },
   furn_snowman:         { file:'furniture/furniture_snowman.png',         w:110 },
+  furn_skybed: { file:'furniture/furniture_skybed.png', w:170 },
+  furn_skytable: { file:'furniture/furniture_skytable.png', w:100 },
+  furn_skychair: { file:'furniture/furniture_skychair.png', w:70 },
+  furn_skyshelf: { file:'furniture/furniture_skyshelf.png', w:110 },
+  furn_skymirror: { file:'furniture/furniture_skymirror.png', w:75 },
+  furn_skymobile: { file:'furniture/furniture_skymobile.png', w:85 },
+  furn_skylights: { file:'furniture/furniture_skylights.png', w:120 },
+  furn_skyrug: { file:'furniture/furniture_skyrug.png', w:130 },
+  furn_skyslippers: { file:'furniture/furniture_skyslippers.png', w:60 },
+  furn_moonbed: { file:'furniture/furniture_moonbed.png', w:170 },
+  furn_startable: { file:'furniture/furniture_startable.png', w:100 },
+  furn_starrug: { file:'furniture/furniture_starrug.png', w:130 },
+  furn_rainbowshelf: { file:'furniture/furniture_rainbowshelf.png', w:110 },
+  furn_cloudshelf: { file:'furniture/furniture_cloudshelf.png', w:90 },
+  furn_starlamp: { file:'furniture/furniture_starlamp.png', w:75 },
+  furn_starmobile: { file:'furniture/furniture_starmobile.png', w:70 },
+  furn_rainbowgarland: { file:'furniture/furniture_rainbowgarland.png', w:130 },
+  furn_starslippers: { file:'furniture/furniture_starslippers.png', w:60 },
+  furn_lacebed: { file:'furniture/furniture_lacebed.png', w:170 },
+  furn_gothtable: { file:'furniture/furniture_gothtable.png', w:95 },
+  furn_pinkrug: { file:'furniture/furniture_pinkrug.png', w:130 },
+  furn_batshelf: { file:'furniture/furniture_batshelf.png', w:115 },
+  furn_heartmirror: { file:'furniture/furniture_heartmirror.png', w:80 },
+  furn_neonheart: { file:'furniture/furniture_neonheart.png', w:120 },
+  furn_batlamp: { file:'furniture/furniture_batlamp.png', w:80 },
+  furn_lacegarland: { file:'furniture/furniture_lacegarland.png', w:130 },
+  furn_ribbonslippers: { file:'furniture/furniture_ribbonslippers.png', w:60 },
 };
 
 function customItemIcon(id) {
@@ -2362,7 +2430,7 @@ function renderPointsAndRoom() {
 }
 
 /* ── 상점 카드 썸네일: PNG 아이템은 내용물만 잘라 정사각형 가운데 정렬한 thumbs/ 이미지 사용 ── */
-const SHOP_THUMB_IDS = new Set(["av_hair_bow","av_hair_pink","av_hair_star","av_hair_flower","av_outfit_princess","av_outfit_rainbow","av_outfit_galaxy","av_outfit_angel","av_outfit_witch","av_outfit_star","av_outfit_rose","av_outfit_ballet","av_outfit_sporty","av_outfit_school1","av_outfit_school2","av_acc_tiara","av_acc_necklace","av_acc_glasses","av_acc_ribbon","av_shoes_star","av_shoes_rainbow","av_shoes_flower","av_shoes_rainbow2","av_shoes_rose","av_shoes_star2","av_shoes_blackmaryjane","av_acc_shellpin","av_acc_witchhat","av_bag_star","av_bag_flower","av_outfit_cheer","av_outfit_hanbok","av_hair_hanbokband","av_hair_redribbon","av_acc_pompom","av_shoes_flowershoes","furn_canopybed","furn_clock","furn_pastelpiano","furn_teatable","furn_flowerstand","furn_closet","furn_springbookshelf","furn_springbox","furn_springtable","furn_starbed","furn_stargarland","furn_starsidetable","furn_stardrawer","furn_starposter","furn_wallshelf","pet_cat","pet_rabbit","pet_hamster","pet_butterfly","pet_fox","pet_unicorn","pet_frog","pet_dragon","pet_penguin","food_cake","food_cupcake","food_macaron","food_parfait","food_icecream","av_outfit_wintersuit","av_outfit_santa","av_outfit_icequeen","av_hair_beanie","av_hair_snowflake","av_hair_antlers","av_acc_earmuffs","av_acc_snowcrown","av_shoes_uggboots","av_shoes_santaboots","av_shoes_iceheels","furn_igloo","furn_snowman","pet_rudolph","food_gingerbread","food_buchedenoel","food_wintersnack"]);
+const SHOP_THUMB_IDS = new Set(["av_hair_bow","av_hair_pink","av_hair_star","av_hair_flower","av_outfit_princess","av_outfit_rainbow","av_outfit_galaxy","av_outfit_angel","av_outfit_witch","av_outfit_star","av_outfit_rose","av_outfit_ballet","av_outfit_sporty","av_outfit_school1","av_outfit_school2","av_acc_tiara","av_acc_necklace","av_acc_glasses","av_acc_ribbon","av_shoes_star","av_shoes_rainbow","av_shoes_flower","av_shoes_rainbow2","av_shoes_rose","av_shoes_star2","av_shoes_blackmaryjane","av_acc_shellpin","av_acc_witchhat","av_bag_star","av_bag_flower","av_outfit_cheer","av_outfit_hanbok","av_hair_hanbokband","av_hair_redribbon","av_acc_pompom","av_shoes_flowershoes","furn_canopybed","furn_clock","furn_pastelpiano","furn_teatable","furn_flowerstand","furn_closet","furn_springbookshelf","furn_springbox","furn_springtable","furn_starbed","furn_stargarland","furn_starsidetable","furn_stardrawer","furn_starposter","furn_wallshelf","pet_cat","pet_rabbit","pet_hamster","pet_butterfly","pet_fox","pet_unicorn","pet_frog","pet_dragon","pet_penguin","food_cake","food_cupcake","food_macaron","food_parfait","food_icecream","av_outfit_wintersuit","av_outfit_santa","av_outfit_icequeen","av_hair_beanie","av_hair_snowflake","av_hair_antlers","av_acc_earmuffs","av_acc_snowcrown","av_shoes_uggboots","av_shoes_santaboots","av_shoes_iceheels","furn_igloo","furn_snowman","pet_rudolph","food_gingerbread","food_buchedenoel","food_wintersnack","furn_skybed","furn_skytable","furn_skychair","furn_skyshelf","furn_skymirror","furn_skymobile","furn_skylights","furn_skyrug","furn_skyslippers","furn_moonbed","furn_startable","furn_starrug","furn_rainbowshelf","furn_cloudshelf","furn_starlamp","furn_starmobile","furn_rainbowgarland","furn_starslippers","furn_lacebed","furn_gothtable","furn_pinkrug","furn_batshelf","furn_heartmirror","furn_neonheart","furn_batlamp","furn_lacegarland","furn_ribbonslippers","av_outfit_skycloud","av_hair_skycloud","av_outfit_gothcute","av_hair_gothcute","av_shoes_skycloud","av_shoes_gothcute"]);
 function shopIcon(item) {
   if (SHOP_THUMB_IDS.has(item.id)) return `<img src="${AV_ASSETS}thumbs/${item.id}.png" style="width:80px;height:80px;object-fit:contain;" alt="">`;
   return customItemIcon(item.id) || item.emoji;
@@ -2910,6 +2978,28 @@ const BUBBLE_ITEM_LINES = {
   av_hair_beanie: '비니 쓰니까 포근해 🧶', av_acc_earmuffs: '귀마개 복슬복슬~', av_outfit_wintersuit: '코트 입으니 어른 같지?',
   pet_rudolph: '루돌프야, 같이 놀자!', furn_snowman: '눈사람 친구 안녕 ⛄', furn_igloo: '이글루 안은 따뜻할까?',
 };
+/* 상점 새 소식: SHOP_ITEMS에 added:'YYYY-MM-DD'를 적어 두면 그날부터 SHOP_NEW_DAYS일 동안, 아직 안 산 아이템을 말풍선으로 알려 줌 */
+const SHOP_NEW_DAYS = 14;
+function shopNewItems() {
+  const now = Date.now();
+  return SHOP_ITEMS.filter(it => {
+    if (!it.added || shopOwned.includes(it.id)) return false;
+    const t = new Date(it.added + 'T00:00:00').getTime();
+    return now >= t && now - t < SHOP_NEW_DAYS * 86400000;
+  });
+}
+function shopNewsLines() {
+  const items = shopNewItems();
+  if (!items.length) return [];
+  const lines = [];
+  items.forEach(it => {
+    lines.push(`상점에 새 아이템! ${it.emoji} ${it.name}`);
+    lines.push(`${it.emoji} ${it.name} 구경 가 볼까?`);
+    lines.push(points >= it.price ? `${it.name}, 지금 살 수 있어! 🛍️` : `${it.name}까지 ${it.price - points}pt 남았어 💰`);
+  });
+  if (items.length > 1) lines.push(`상점에 새 아이템이 ${items.length}개 들어왔어 🛍️`);
+  return lines;
+}
 function bubbleFill(s) {
   const { total, done } = taskCounts(currentDay);
   return s.replace('{done}', done).replace('{left}', Math.max(0, total - done)).replace('{points}', points);
@@ -2949,11 +3039,15 @@ function pickBubble(trigger) {
   if (trigger === 'tap') {
     const worn = roomPlaced.filter(id => BUBBLE_ITEM_LINES[id]);
     const r = Math.random();
+    const tapNews = shopNewsLines();
+    if (tapNews.length && Math.random() < 0.25) return pickFresh(tapNews);
     if (worn.length && r < 0.3) return BUBBLE_ITEM_LINES[pick(worn)];
     if (bubbleMsgs.length && r < 0.55) return pickFresh(bubbleMsgs);
     return pickFresh(BUBBLE_POOL.tap);
   }
   if (trigger === 'done') return total > 0 && done >= total ? pick(BUBBLE_POOL.allDone) : pick(BUBBLE_POOL.done);
+  const news = shopNewsLines();
+  if (news.length && Math.random() < 0.3) return pickFresh(news);
   // auto: 엄마 멘트와 기본 멘트를 번갈아 섞기(직전이 엄마 멘트였으면 이번엔 기본 멘트가 나올 확률이 높게)
   if (bubbleMsgs.length) {
     const momTurn = Math.random() < (_lastAutoFromMom ? 0.3 : 0.7);
@@ -2988,7 +3082,8 @@ function attachBubbleTap(el) {
   el.addEventListener('touchstart', down, { passive: true }); el.addEventListener('touchend', up);
 }
 function startBubbleLoop() {
-  setTimeout(() => showBubble(pickBubble('auto'), 4500), 2500);
+  // 새 아이템이 있으면 들어오자마자 첫 말풍선으로 알려 주기
+  setTimeout(() => { const n = shopNewItems(); showBubble(n.length ? (n.length > 1 ? `상점에 새 아이템이 ${n.length}개 들어왔어 🛍️` : `상점에 새 아이템! ${n[0].emoji} ${n[0].name}`) : pickBubble('auto'), 4500); }, 2500);
   (function loop() { const wait = 40000 + Math.random() * 35000; setTimeout(() => { if (!document.hidden) showBubble(pickBubble('auto'), 4500); loop(); }, wait); })();
 }
 function renderBubbleEditor() {
