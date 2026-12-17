@@ -108,16 +108,16 @@
 
 <script>
 const ASSETS = 'lily2_assets/';
-const STORE = 'lily-fit-sim-v1';
+const STORE = 'lily-fit-sim-20261216';
 
 // ── 새 아바타 아이템 (레이어 순서: shoes → outfit → hair → acc)
 const NEW_AVATAR = [
-  { id:'av_outfit_cheer',      img:'av_outfit_cheer.png',      name:'치어리더 유니폼', layer:'outfit', emoji:'🎽', price:600, desc:'DGES 치어리더 유니폼' },
-  { id:'av_outfit_hanbok',     img:'av_outfit_hanbok.png',     name:'분홍 한복',       layer:'outfit', emoji:'🎎', price:650, desc:'고운 분홍 저고리 한복' },
-  { id:'av_hair_hanbokband',   img:'av_hair_hanbokband.png',   name:'한복 화관',       layer:'hair',   emoji:'💮', price:350, desc:'한복에 어울리는 금빛 화관 머리띠' },
-  { id:'av_hair_redribbon',    img:'av_hair_redribbon.png',    name:'빨간 리본 헤어',  layer:'hair',   emoji:'🎀', price:300, desc:'큼직한 빨간 리본 머리 장식' },
-  { id:'av_acc_pompom',        img:'av_acc_pompom.png',        name:'치어 폼폼',       layer:'acc',    emoji:'📣', price:280, desc:'양손에 드는 빨간 치어 폼폼' },
-  { id:'av_shoes_flowershoes', img:'av_shoes_flower2.png',     name:'꽃신',            layer:'shoes',  emoji:'🌺', price:330, desc:'한복에 신는 예쁜 꽃신' },
+  { id:'av_outfit_skycloud', img:'av_outfit_skycloud.png', name:'구름 원피스',        layer:'outfit', emoji:'☁️', price:800, desc:'구름과 별이 내려앉은 하늘빛 원피스' },
+  { id:'av_hair_skycloud',   img:'av_hair_skycloud.png',   name:'구름 머리띠',        layer:'hair',   emoji:'☁️', price:320, desc:'폭신한 구름과 별 참이 달린 하늘빛 머리띠' },
+  { id:'av_outfit_gothcute', img:'av_outfit_gothcute.png', name:'박쥐 리본 원피스',   layer:'outfit', emoji:'🦇', price:800, desc:'핑크 리본과 보라 박쥐 무늬의 검정 원피스' },
+  { id:'av_hair_gothcute',   img:'av_hair_gothcute.png',   name:'레이스 리본 머리띠', layer:'hair',   emoji:'🎀', price:320, desc:'보라 리본과 하트가 달린 검정 레이스 머리띠' },
+  { id:'av_shoes_skycloud',  img:'av_shoes_skycloud.png',  name:'구름 구두',          layer:'shoes',  emoji:'☁️', price:400, desc:'구름 장식과 프릴 양말이 달린 하늘빛 구두' },
+  { id:'av_shoes_gothcute',  img:'av_shoes_gothcute.png',  name:'박쥐 날개 구두',     layer:'shoes',  emoji:'🦇', price:400, desc:'박쥐 날개와 하트 버클이 달린 검정 구두' },
 ];
 // 기존 아바타 아이템 재조정용 (대시보드 현재 값이 기본값)
 const EXISTING_AVATAR = [{"id":"av_hair_bow","img":"av_hair_bow.png","name":"핑크 리본 헤어","emoji":"🎀","layer":"hair","fit":{"scale":0.443,"scaleX":1,"ox":24.8,"oy":-31.3}},
@@ -160,16 +160,8 @@ const REF_AVATAR = [
 ];
 // ── 새 가구
 const NEW_FURN = [
-  { id:'furn_closet',          file:'furniture/furniture_closet.png',          name:'요정 옷장',            zone:'floor', emoji:'🚪', price:880,  desc:'유니콘·성 스티커가 붙은 파스텔 옷장' },
-  { id:'furn_springbookshelf', file:'furniture/furniture_springbookshelf.png', name:'봄 나무 책장',         zone:'floor', emoji:'📚', price:700,  desc:'다육이와 책이 놓인 아치 책장' },
-  { id:'furn_springbox',       file:'furniture/furniture_springbox.png',       name:'곰돌이 장난감 바구니', zone:'floor', emoji:'🧸', price:380,  desc:'곰돌이가 숨어 있는 토끼 바구니' },
-  { id:'furn_springtable',     file:'furniture/furniture_springtable.png',     name:'튤립 테이블',          zone:'floor', emoji:'🌷', price:630,  desc:'버섯 의자가 딸린 튤립 램프 테이블' },
-  { id:'furn_starbed',         file:'furniture/furniture_starbed.png',         name:'별빛 침대',            zone:'floor', emoji:'🛏️', price:1000, desc:'보라 이불의 포근한 별빛 침대' },
-  { id:'furn_stargarland',     file:'furniture/furniture_stargarland.png',     name:'별 가랜드',            zone:'wall',  emoji:'⭐', price:300,  desc:'반짝이는 별 전구 가랜드' },
-  { id:'furn_starsidetable',   file:'furniture/furniture_starsidetable.png',   name:'달빛 사이드테이블',    zone:'floor', emoji:'🌙', price:550,  desc:'달 램프가 놓인 파란 사이드테이블' },
-  { id:'furn_stardrawer',      file:'furniture/furniture_stardrawer.png',      name:'마법 서랍장',          zone:'floor', emoji:'🔮', price:750,  desc:'수정구슬과 크리스탈이 놓인 별 서랍장' },
-  { id:'furn_starposter',      file:'furniture/furniture_starposter.png',      name:'별자리 포스터',        zone:'wall',  emoji:'🗺️', price:350,  desc:'파스텔 별자리 지도 포스터' },
-  { id:'furn_wallshelf',       file:'furniture/furniture_wallshelf.png',       name:'구름 벽선반',          zone:'wall',  emoji:'☁️', price:480,  desc:'포션과 선인장이 놓인 구름 선반' },
+  { id:'furn_igloo',   file:'furniture/furniture_igloo.png',   name:'이글루',   zone:'floor', emoji:'🧊', price:900, desc:'안에 불빛이 켜진 얼음 이글루' },
+  { id:'furn_snowman', file:'furniture/furniture_snowman.png', name:'눈사람',   zone:'floor', emoji:'⛄', price:500, desc:'빨간 목도리를 두른 눈사람' },
 ];
 const REF_FURN = [
   { id:'furn_canopybed',   file:'furniture/furniture_bed.png',    name:'캐노피 침대(150)', w:150 },
@@ -184,6 +176,7 @@ let state = load();
 let selected = null;     // item id
 let visible = state.visible || { av_outfit_hanbok: false, av_hair_hanbokband: false, av_hair_redribbon: false, av_acc_pompom: false, av_shoes_flowershoes: false };
 let refVisible = state.refVisible || {};
+if (!state.visible) { visible.av_outfit_gothcute = false; visible.av_hair_gothcute = false; }
 
 function defaultsFor(id) {
   if (NEW_FURN.find(f => f.id === id)) { const i = NEW_FURN.findIndex(f => f.id === id); const f = NEW_FURN[i]; return { w: 110, zone: f.zone, x: 4 + (i % 5) * 19, y: f.zone === 'wall' ? 6 + Math.floor(i / 5) * 14 : 52 + Math.floor(i / 5) * 18 }; }
