@@ -3288,8 +3288,8 @@ function openQuiz() {
 }
 function closeQuiz() { document.getElementById('quizModal').classList.remove('show'); }
 
-// 영단어 복습: 오늘 포함 최근 7일씩 묶어서, 지난주·지지난주 … 최대 5주 전까지 넘겨 본다
-const QUIZ_REVIEW_WEEKS = 5;
+// 영단어 복습: 오늘 포함 최근 7일씩 묶어서, 지난주·지지난주 … 최대 1년 전까지 넘겨 본다
+const QUIZ_REVIEW_WEEKS = 53; // 1년치
 let _qrList = [], _qrWeek = 0; // _qrWeek: 0 = 이번 주, 1 = 지난주 …
 function quizReviewDays(week) {
   const now = new Date(), list = [];
