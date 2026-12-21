@@ -828,7 +828,7 @@
   <div class="quiz-box">
     <button class="quiz-close" id="quizCloseBtn" title="나중에 하기">✕</button>
     <h2>✨ Today's Word ✨</h2>
-    <div class="quiz-sub">이 단어는 무슨 뜻일까요? 맞히면 +10 pt!</div>
+    <div class="quiz-sub" id="quizSub">이 단어는 무슨 뜻일까요? 맞히면 +10 pt!</div>
     <div class="quiz-word" id="quizWord"></div>
     <button class="quiz-speak" id="quizSpeakBtn">🔊 들어보기</button>
     <div class="quiz-choices" id="quizChoices"></div>
@@ -3229,6 +3229,9 @@ const QUIZ_START = '2026-12-11'; // 퀴즈를 처음 낸 날
 function quizDateKey(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function quizDayNum(d) { return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); }
 // 날짜마다 정해진 단어 (같은 날은 어느 기기에서나 같은 단어, 120일 동안 겹치지 않음)
+// 단어 목록(120개)을 한 바퀴 다 돌면 더 어려운 단어로 넘어가지 않고 같은 목록을 처음 순서대로 다시 낸다(복습).
+// 몇 번째 바퀴인지: 1 = 처음 배우는 단어, 2 이상 = 복습
+function quizRound(d) { const p = QUIZ_START.split('-').map(Number); return Math.floor((quizDayNum(d) - quizDayNum(new Date(p[0], p[1] - 1, p[2]))) / QUIZ_WORDS.length) + 1; }
 function quizWordFor(d) { return QUIZ_WORDS[(quizDayNum(d) * 37 + 11) % QUIZ_WORDS.length]; }
 function quizSpeak(word) {
   try { const u = new SpeechSynthesisUtterance(word); u.lang = 'en-US'; u.rate = .85; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
@@ -3254,6 +3257,7 @@ function openQuiz() {
   const choices = [entry[1], ...wrong];
   for (let i = choices.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [choices[i], choices[j]] = [choices[j], choices[i]]; }
   _quizTries = 0;
+  document.getElementById('quizSub').textContent = quizRound(today) > 1 ? '🔁 전에 배운 단어예요. 기억나나요? 맞히면 +10 pt!' : '이 단어는 무슨 뜻일까요? 맞히면 +10 pt!';
   document.getElementById('quizWord').textContent = entry[0];
   document.getElementById('quizResult').textContent = '';
   document.getElementById('quizExample').textContent = '';
