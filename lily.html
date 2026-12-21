@@ -380,7 +380,7 @@
   .quiz-nav button { border: 0; border-radius: 999px; padding: 10px 18px; background: rgba(255,255,255,.85); color: var(--ink); font: 700 1rem 'Gowun Dodum', sans-serif; cursor: pointer; }
   .quiz-nav button:disabled { opacity: .35; cursor: default; }
   .quiz-meaning { font: 700 1.5rem 'Gowun Dodum', sans-serif; color: var(--violet); margin: 4px 0 6px; }
-  .qr-list { max-height: 62vh; overflow-y: auto; margin-top: 12px; display: grid; gap: 8px; text-align: left; }
+  .qr-list { max-height: 54vh; overflow-y: auto; margin-top: 12px; display: grid; gap: 8px; text-align: left; }
   .qr-row { background: rgba(255,255,255,.8); border-radius: 14px; padding: 9px 12px; }
   .qr-row-top { display: flex; justify-content: space-between; font: 700 .78rem 'Gowun Dodum', sans-serif; opacity: .7; }
   .qr-row-main { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
@@ -840,9 +840,10 @@
 <div class="quiz-modal" id="quizReviewModal">
   <div class="quiz-box">
     <button class="quiz-close" id="quizReviewCloseBtn">✕</button>
-    <h2>📚 이번 주 영단어 복습</h2>
+    <h2 id="qrTitle">📚 이번 주 영단어 복습</h2>
     <div class="quiz-date" id="qrCount"></div>
     <div class="qr-list" id="qrList"></div>
+    <div class="quiz-nav"><button id="qrPrevBtn">◀ 이전 주</button><button id="qrNextBtn">다음 주 ▶</button></div>
   </div>
 </div>
 <div class="celebration" id="celebration">
@@ -3287,24 +3288,41 @@ function openQuiz() {
 }
 function closeQuiz() { document.getElementById('quizModal').classList.remove('show'); }
 
-// 이번 주 영단어 복습: 오늘 포함 최근 7일 동안 나온 단어를 한 장씩
-let _qrList = [], _qrIdx = 0;
-function openQuizReview() {
-  const now = new Date();
-  _qrList = [];
-  for (let i = 6; i >= 0; i--) {
+// 영단어 복습: 오늘 포함 최근 7일씩 묶어서, 지난주·지지난주 … 최대 5주 전까지 넘겨 본다
+const QUIZ_REVIEW_WEEKS = 5;
+let _qrList = [], _qrWeek = 0; // _qrWeek: 0 = 이번 주, 1 = 지난주 …
+function quizReviewDays(week) {
+  const now = new Date(), list = [];
+  for (let i = week * 7 + 6; i >= week * 7; i--) {
     const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
     if (quizDateKey(d) < QUIZ_START) continue; // 퀴즈를 시작한 날부터만
-    _qrList.push({ d, key: quizDateKey(d), entry: quizWordFor(d) });
+    list.push({ d, key: quizDateKey(d), entry: quizWordFor(d) });
   }
-  _qrIdx = _qrList.length - 1;
+  return list;
+}
+function openQuizReview() {
+  _qrWeek = 0;
   renderQuizReview();
   document.getElementById('quizReviewModal').classList.add('show');
+}
+function moveQuizReview(step) {
+  const next = _qrWeek + step;
+  if (next < 0 || next >= QUIZ_REVIEW_WEEKS || !quizReviewDays(next).length) return;
+  _qrWeek = next;
+  renderQuizReview();
+  document.getElementById('qrList').scrollTop = 0;
 }
 function renderQuizReview() {
   const todayKey = quizDateKey(new Date());
   const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
-  document.getElementById('qrCount').textContent = `최근 7일 동안 나온 단어 ${_qrList.length}개`;
+  _qrList = quizReviewDays(_qrWeek);
+  const weekNames = ['이번 주', '지난주', '지지난주'];
+  const weekName = weekNames[_qrWeek] || `${_qrWeek}주 전`;
+  const first = _qrList[0].d, last = _qrList[_qrList.length - 1].d;
+  document.getElementById('qrTitle').textContent = `📚 ${weekName} 영단어 복습`;
+  document.getElementById('qrCount').textContent = `${first.getMonth() + 1}/${first.getDate()} ~ ${last.getMonth() + 1}/${last.getDate()} · 단어 ${_qrList.length}개`;
+  document.getElementById('qrPrevBtn').disabled = !(_qrWeek + 1 < QUIZ_REVIEW_WEEKS && quizReviewDays(_qrWeek + 1).length);
+  document.getElementById('qrNextBtn').disabled = _qrWeek === 0;
   const box = document.getElementById('qrList');
   // 최신 날짜가 위로
   box.innerHTML = [..._qrList].reverse().map(it => {
@@ -3324,6 +3342,8 @@ document.getElementById('quizCloseBtn').onclick = closeQuiz;
 document.getElementById('quizDoneBtn').onclick = closeQuiz;
 document.getElementById('quizSpeakBtn').onclick = () => quizSpeak(document.getElementById('quizWord').textContent);
 document.getElementById('quizReviewBtn').onclick = openQuizReview;
+document.getElementById('qrPrevBtn').onclick = () => moveQuizReview(1);
+document.getElementById('qrNextBtn').onclick = () => moveQuizReview(-1);
 document.getElementById('quizReviewCloseBtn').onclick = () => document.getElementById('quizReviewModal').classList.remove('show');
 // 오프라인 등으로 Firebase 응답이 없을 때도 퀴즈가 뜨도록
 setTimeout(() => { if (!_firebaseLoaded) maybeShowQuiz(); }, 6000);
