@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>유주 방학 스케줄</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* 레이아웃: 종이 탁상달력처럼 주 단위 7칸 격자, 주마다 그 주의 등하교 규칙을 띠로 표시. 좁은 화면에서는 하루 한 줄. */
+:root {
+  --paper: #f3f5f7;
+  --card: #ffffff;
+  --ink: #1b2a3a;
+  --muted: #627181;
+  --line: #d6dde4;
+  --accent: #1f5f8b;
+  --holiday: #b3402f;
+  --sat: #2f5fa8;
+  --c-camp: #1f6f8b;   /* 대광 영어캠프 */
+  --c-music: #8a5a12;  /* 악기캠프 */
+  --c-care: #5b6b2a;   /* 맞춤형 늘봄 */
+  --c-move: #54606e;   /* 등하교 */
+  --c-piano: #6a4a9c;
+  --c-swim: #1a7a6a;
+  --c-math: #a14a2a;
+  --c-art: #b0407a;
+  --c-ski: #2458b8;
+  --c-read: #7a6a14;
+  --c-cheer: #c0392b;
+  --c-school: #4b5a6a;
+  --tint: 12%;
+  --font: 'IBM Plex Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #12181f; --card: #1a222b; --ink: #e6edf3; --muted: #9aa8b6; --line: #2e3a46;
+    --accent: #7dbbe6; --holiday: #f08a78; --sat: #8fb4f0;
+    --c-camp: #6cc3dd; --c-music: #e0b060; --c-care: #b5c877; --c-move: #a9b6c3;
+    --c-piano: #b79ae6; --c-swim: #62cdb9; --c-math: #eb9a7a; --c-art: #ee8fbd; --c-ski: #86adf5; --c-read: #d9c75a; --c-cheer: #f28b7d; --c-school: #a9b6c3;
+    --tint: 20%;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #12181f; --card: #1a222b; --ink: #e6edf3; --muted: #9aa8b6; --line: #2e3a46;
+  --accent: #7dbbe6; --holiday: #f08a78; --sat: #8fb4f0;
+  --c-camp: #6cc3dd; --c-music: #e0b060; --c-care: #b5c877; --c-move: #a9b6c3;
+  --c-piano: #b79ae6; --c-swim: #62cdb9; --c-math: #eb9a7a; --c-art: #ee8fbd; --c-ski: #86adf5; --c-read: #d9c75a; --c-cheer: #f28b7d; --c-school: #a9b6c3;
+  --tint: 20%;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.45; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 24px 16px 48px; display: flex; flex-direction: column; gap: 20px; }
+header h1 { margin: 0; font-size: 1.6rem; font-weight: 700; letter-spacing: -.01em; text-wrap: balance; }
+header p { margin: 4px 0 0; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .82rem; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.dot { width: 10px; height: 10px; border-radius: 3px; background: var(--c); flex: none; }
+
+.cat-camp { --c: var(--c-camp); } .cat-music { --c: var(--c-music); } .cat-care { --c: var(--c-care); }
+.cat-move { --c: var(--c-move); } .cat-piano { --c: var(--c-piano); } .cat-swim { --c: var(--c-swim); }
+.cat-math { --c: var(--c-math); } .cat-art { --c: var(--c-art); } .cat-ski { --c: var(--c-ski); }
+.cat-school { --c: var(--c-school); } .cat-read { --c: var(--c-read); } .cat-cheer { --c: var(--c-cheer); }
+
+.dow { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; font-size: .78rem; font-weight: 600; color: var(--muted); padding: 0 2px; }
+.dow span:first-child { color: var(--holiday); } .dow span:last-child { color: var(--sat); }
+.weeks { display: flex; flex-direction: column; gap: 14px; }
+.week { display: flex; flex-direction: column; gap: 6px; }
+.band { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 7px 12px; border-radius: 8px; background: color-mix(in srgb, var(--c, var(--c-move)) var(--tint), var(--card)); border-left: 4px solid var(--c, var(--c-move)); font-size: .88rem; }
+.band b { font-weight: 700; }
+.band span { color: var(--muted); }
+.grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.day { min-width: 0; min-height: 128px; display: flex; flex-direction: column; gap: 4px; align-items: stretch; text-align: left; padding: 7px 7px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: inherit; font: inherit; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.day:hover { border-color: var(--accent); box-shadow: 0 2px 10px color-mix(in srgb, var(--accent) 18%, transparent); }
+.day:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.day.empty { background: transparent; border-style: dashed; }
+.day.today { border: 2px solid var(--accent); }
+.dnum { display: flex; align-items: baseline; gap: 6px; font-weight: 700; font-size: 1rem; font-variant-numeric: tabular-nums; }
+.dnum small { font-weight: 500; font-size: .72rem; color: var(--muted); }
+.dnum .wd { display: none; font-weight: 600; font-size: .8rem; color: var(--muted); }
+.day.sun .dnum, .day.hol .dnum { color: var(--holiday); } .day.sat .dnum { color: var(--sat); }
+.day.hol .dnum small { color: var(--holiday); }
+.chips { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.chip { display: flex; gap: 5px; align-items: baseline; padding: 2px 6px; border-radius: 5px; font-size: .76rem; line-height: 1.35; background: color-mix(in srgb, var(--c) var(--tint), var(--card)); border-left: 3px solid var(--c); overflow-wrap: anywhere; }
+.chip time { font-variant-numeric: tabular-nums; font-weight: 600; flex: none; }
+.chip.ask { border-left-style: dashed; }
+
+.checks { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+.checks h2 { margin: 0 0 8px; font-size: 1.05rem; }
+.checks ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; max-width: 70ch; }
+.checks li::marker { color: var(--accent); }
+
+dialog { width: min(560px, calc(100vw - 24px)); max-height: calc(100% - 24px); border: 1px solid var(--line); border-radius: 16px; padding: 0; background: var(--card); color: var(--ink); }
+dialog::backdrop { background: rgba(10, 18, 28, .55); }
+.dhead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 20px 20px 12px; border-bottom: 1px solid var(--line); }
+.dhead h2 { margin: 0; font-size: 1.7rem; font-weight: 700; letter-spacing: -.01em; }
+.dhead p { margin: 2px 0 0; color: var(--muted); font-size: .95rem; }
+.dbody { padding: 14px 20px 6px; display: flex; flex-direction: column; gap: 14px; }
+.route { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; padding: 12px 14px; border-radius: 10px; background: color-mix(in srgb, var(--c-move) var(--tint), var(--card)); font-size: 1rem; }
+.route dt { font-weight: 700; } .route dd { margin: 0; }
+.tl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.tl li { display: grid; grid-template-columns: 7.2em 1fr; gap: 12px; align-items: baseline; padding: 10px 12px; border-radius: 10px; border-left: 5px solid var(--c); background: color-mix(in srgb, var(--c) var(--tint), var(--card)); }
+.tl time { font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tl time.none { font-size: .9rem; font-weight: 600; color: var(--muted); }
+.tl strong { font-size: 1.15rem; font-weight: 600; display: block; }
+.tl small { display: block; color: var(--muted); font-size: .88rem; }
+.none-msg { color: var(--muted); font-size: 1.05rem; padding: 8px 0; }
+.notes { margin: 0; padding-left: 18px; color: var(--muted); font-size: .92rem; display: flex; flex-direction: column; gap: 3px; }
+.dfoot { display: flex; justify-content: space-between; gap: 8px; padding: 12px 20px 18px; }
+.btn { font: inherit; font-weight: 600; padding: 9px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.btn:disabled { opacity: .4; cursor: default; }
+.btn.x { padding: 6px 12px; }
+
+@media (max-width: 760px) {
+  .dow { display: none; }
+  .grid { grid-template-columns: 1fr; }
+  .day { min-height: 0; flex-direction: row; gap: 10px; align-items: flex-start; }
+  .day.empty { display: none; }
+  .dnum { flex: none; width: 4.6em; flex-wrap: wrap; gap: 0 5px; }
+  .dnum .wd { display: inline; }
+  .dnum small { flex-basis: 100%; }
+  .chips { flex: 1; }
+  .chip { font-size: .86rem; }
+  .tl li { grid-template-columns: 5.6em 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .day { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>유주 방학 스케줄</h1>
+    <p>2026년 12월 28일 ~ 2027년 2월 20일 · 하루 칸을 누르면 그날 시간표가 크게 열립니다</p>
+  </header>
+  <div class="legend" id="legend"></div>
+  <div>
+    <div class="dow"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+    <div class="weeks" id="weeks"></div>
+  </div>
+  <section class="checks">
+    <h2>확인이 필요한 것</h2>
+    <ul>
+      <li>대광캠프 주 하교는 셔틀(15:14 꿈나무미술 정류장)로 적어 둠. 정류장 마중 나갈 사람</li>
+      <li>1월 4일(월)·5일(화)은 치어리더팀 캠프 4시 반 하원이라 4시 반 피아노와 겹침</li>
+      <li>스키 1월 19일(화), 2월 15일(월) 출발·도착 시간. 이 두 날은 피아노를 5시로 옮김</li>
+      <li>개학(1월 22일) 뒤 목요일 미술 시간. 방학 동안만 3시로 잡아 둠</li>
+      <li>악기캠프 반(바이올린 1-A / 1-B / 클라리넷)과 교실은 첫날 게시</li>
+    </ul>
+  </section>
+</div>
+
+<dialog id="dlg" aria-labelledby="dTitle">
+  <div class="dhead">
+    <div><h2 id="dTitle"></h2><p id="dSub"></p></div>
+    <button class="btn x" id="dClose" aria-label="닫기">닫기</button>
+  </div>
+  <div class="dbody" id="dBody"></div>
+  <div class="dfoot">
+    <button class="btn" id="dPrev">◀ 전날</button>
+    <button class="btn" id="dNext">다음 날 ▶</button>
+  </div>
+</dialog>
+
+<script>
+const WD = ['일', '월', '화', '수', '목', '금', '토'];
+const key = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const between = (k, a, b) => k >= a && k <= b;
+const FIRST = new Date(2026, 11, 27), LAST = new Date(2027, 1, 20);   // 일요일 ~ 토요일
+const RANGE_START = '2026-12-28';
+
+const HOLIDAYS = { '2027-01-01': '신정', '2027-02-06': '설 연휴', '2027-02-07': '설날', '2027-02-08': '설 연휴', '2027-02-09': '대체공휴일' };
+
+const CATS = [
+  ['camp', '대광 영어캠프'], ['music', '악기캠프'], ['cheer', '치어리더팀 캠프'], ['care', '맞춤형 늘봄'], ['move', '등하교'],
+  ['piano', '피아노'], ['swim', '수영'], ['math', '소마수학'], ['art', '미술'], ['read', '리딩클럽'], ['ski', '스키'], ['school', '학교']
+];
+
+// 주마다 달력 위에 붙는 띠
+const BANDS = {
+  '2026-12-27': ['camp', '대광 영어캠프 1주차', '셔틀 등교 07:55 · 셔틀 하교 15:14 · 늘봄 안 함'],
+  '2027-01-03': ['camp', '대광 영어캠프 2주차', '셔틀 등교 07:55 · 월화수는 치어리더팀 캠프(12:30~16:30) 뒤 차량 하원 · 목금은 셔틀 하교 15:14'],
+  '2027-01-10': ['music', '악기캠프 + 맞춤형 늘봄', '스쿨버스 없음 · 등교와 12시 하교 모두 할머니·할아버지 차'],
+  '2027-01-17': ['school', '캠프 없는 주', '늘봄 안 함 · 학원만 · 22일(금) 개학'],
+  '2027-01-24': ['school', '개학 후', '학교 + 학원'],
+  '2027-01-31': ['school', '학교', '학교 + 학원 · 6일(토)부터 설 연휴'],
+  '2027-02-07': ['school', '설 연휴 · 종업식', '12일(금) 종업식 9:50 하교'],
+  '2027-02-14': ['ski', '봄방학', '15일(월) 스키']
+};
+
+// 하루 일정 만들기. s=시작, e=끝, short=달력 칸에 쓰는 짧은 이름, ask=확인 필요
+function plan(d) {
+  const k = key(d), w = d.getDay(), ev = [], notes = [];
+  let go = '', back = '', title = '';
+  const hol = HOLIDAYS[k];
+  if (k < RANGE_START) return { ev, notes, go, back, title, hol };
+  const weekday = w >= 1 && w <= 5 && !hol;
+
+  if (weekday && between(k, '2026-12-28', '2027-01-08')) {
+    title = '대광 영어캠프';
+    go = '셔틀 2호차 · 07:55 답십리초(커피나인) 정류장';
+    back = '셔틀 2호차 · 15:14 꿈나무미술 정류장 도착';
+    ev.push({ s: '07:55', cat: 'move', label: '셔틀 탑승', short: '셔틀 등교', sub: '2호차 · 답십리초(커피나인) 정류장 · 08:25 학교 도착' });
+    const cheer = between(k, '2027-01-04', '2027-01-06');
+    ev.push(cheer
+      ? { s: '09:00', e: '12:00', cat: 'camp', label: '영어캠프', short: '영어캠프', sub: 'Seeds반 · 캠프교실 1-3 · 오후는 치어리더팀 캠프' }
+      : { s: '09:00', e: '14:15', cat: 'camp', label: '영어캠프', short: '영어캠프', sub: 'Seeds반 · 캠프교실 1-3 · 오후 특별활동 포함' });
+    if (cheer) {
+      // 치어리더팀 캠프: 월·화·수는 셔틀 대신 4시 반 차량 하원
+      back = '16:30 차량 하원 (셔틀 하교는 타지 않음)';
+      ev.push({ s: '12:30', e: '16:30', cat: 'cheer', label: '치어리더팀 캠프', short: '치어리더팀 캠프' });
+      ev.push({ s: '16:30', cat: 'move', label: '차량 하원', short: '차 하원', sub: '학교로 데리러 가기' });
+    } else {
+      ev.push({ s: '15:14', cat: 'move', label: '셔틀 하차', short: '셔틀 하교', sub: '2호차 · 꿈나무미술 정류장' });
+    }
+    notes.push('매일 준비물: 개인 물통, 연필, 지우개, 색연필, 사인펜, 풀, 가위, 캠프북');
+    notes.push('드레스코드는 캠프북의 날짜별 안내 확인 (캠프 중 자율복 가능)');
+    if (k === '2026-12-28') notes.push('첫날은 9시 전까지 캠프교실 1-3으로 바로 등교');
+  } else if (weekday && between(k, '2027-01-11', '2027-01-15')) {
+    title = '악기캠프 + 맞춤형 늘봄';
+    go = '할머니·할아버지 차로 등교 (기간 중 스쿨버스 운행 없음)';
+    back = '12:00 할머니·할아버지 차 픽업';
+    ev.push({ s: '', cat: 'move', label: '차로 등교', short: '차 등교', sub: '할머니·할아버지 · 9시 수업 전 도착' });
+    ev.push({ s: '09:00', e: '10:25', cat: 'music', label: '악기캠프', short: '악기캠프', sub: '1·2학년 · 40분 수업 2교시' });
+    ev.push({ s: '10:25', e: '12:00', cat: 'care', label: '맞춤형 늘봄', short: '늘봄', sub: '악기캠프 주에만 감' });
+    ev.push({ s: '12:00', cat: 'move', label: '차로 하교', short: '차 하교', sub: '할머니·할아버지 픽업' });
+    if (k === '2027-01-11') notes.push('캠프 첫날에 반과 장소 게시');
+  } else if (weekday && between(k, '2027-01-18', '2027-01-21')) {
+    title = '캠프 없는 주';
+    notes.push('늘봄 안 하는 주 · 낮에는 집');
+  } else if (k === '2027-01-22') {
+    title = '개학식';
+    ev.push({ s: '', e: '12:40', cat: 'school', label: '개학식', short: '개학식 12:40 하교', sub: '4교시 · 12:40 하교' });
+  } else if (k === '2027-02-12') {
+    title = '종업식';
+    ev.push({ s: '', e: '09:50', cat: 'school', label: '종업식', short: '종업식 9:50 하교', sub: '1~3학년 9:50 하교' });
+  } else if (weekday && between(k, '2027-01-25', '2027-02-11')) {
+    title = '학교';
+    ev.push({ s: '', cat: 'school', label: '학교', short: '학교', sub: '등하교는 학기 중과 같음' });
+    if (k === '2027-02-11') notes.push('방과후학교 종강일');
+    if (between(k, '2027-01-27', '2027-01-29')) notes.push('학교 달력에 스키교실주간으로 표시된 날 (1학년 해당 여부 확인)');
+  } else if (weekday && k >= '2027-02-15') {
+    title = '봄방학';
+  }
+
+  // 스키 (문자 기준 예약일)
+  if (k === '2027-01-19') ev.unshift({ s: '', cat: 'ski', label: '스키', short: '스키', sub: '유주·휘성 · 출발과 도착 시간 확인 필요', ask: true });
+  if (k === '2027-02-15') ev.unshift({ s: '', cat: 'ski', label: '스키', short: '스키', sub: '유주·윤·휘성 · 출발과 도착 시간 확인 필요', ask: true });
+
+  // 리딩클럽 영어학원: 1월 13일부터 수·금 3~4시
+  if (weekday && k >= '2027-01-13' && (w === 3 || w === 5)) {
+    const r = { s: '15:00', e: '16:00', cat: 'read', label: '리딩클럽 영어학원', short: '리딩클럽' };
+    if (k === '2027-01-13') r.sub = '첫 수업';
+    if (between(k, '2027-01-25', '2027-02-11')) {
+      // 개학 후 수·금: 2시 50분에 셔틀에서 내려 바로 영어학원
+      back = '셔틀 · 14:50 하차 후 리딩클럽으로';
+      ev.push({ s: '14:50', cat: 'move', label: '셔틀 하차', short: '셔틀 하교', sub: '내려서 바로 리딩클럽으로' });
+    }
+    ev.push(r);
+  }
+
+  // 신정(1/1 금)에도 소마수학은 감
+  if (k === '2027-01-01') ev.push({ s: '17:00', e: '19:00', cat: 'math', label: '소마수학', short: '소마수학', sub: '신정이지만 수업 감' });
+
+  // 기본 학원
+  if (weekday) {
+    if (w === 4 && between(k, '2027-01-14', '2027-01-21'))
+      ev.push({ s: '15:00', e: '16:25', cat: 'art', label: '미술', short: '미술', sub: '85분 · 방학 동안 3시 등원' });
+    if (w === 1 || w === 2 || w === 4) {
+      const p = { s: '16:30', e: '17:20', cat: 'piano', label: '피아노', short: '피아노', sub: '50분' };
+      if (k === '2027-01-04' || k === '2027-01-05') { p.sub = '50분 · 4시 반 하원과 시간이 겹침 · 확인 필요'; p.ask = true; }
+      if (k === '2027-01-19' || k === '2027-02-15') { p.s = '17:00'; p.e = '17:50'; p.sub = '50분 · 스키 가는 날은 5시'; }
+      ev.push(p);
+    }
+    if (w === 3) ev.push({ s: '17:00', e: '18:00', cat: 'swim', label: '수영', short: '수영' });
+    if (w === 5) ev.push({ s: '17:00', e: '19:00', cat: 'math', label: '소마수학', short: '소마수학' });
+    if (w === 4 && k === '2027-01-07')
+      ev.push({ s: '17:30', e: '18:55', cat: 'art', label: '미술 첫 수업', short: '미술', sub: '85분 · 할머니가 학원비 결제' });
+    if (w === 4 && k >= '2027-01-28')
+      ev.push({ s: '', cat: 'art', label: '미술', short: '미술', sub: '85분 · 개학 후 시간 확인 필요', ask: true });
+  }
+  return { ev, notes, go, back, title, hol };
+}
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const days = [];
+for (let d = new Date(FIRST); d <= LAST; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) days.push(d);
+const todayKey = key(new Date());
+
+document.getElementById('legend').innerHTML = CATS.map(([c, n]) => `<span class="cat-${c}"><i class="dot"></i>${n}</span>`).join('');
+
+function render() {
+  const box = document.getElementById('weeks');
+  let html = '';
+  for (let i = 0; i < days.length; i += 7) {
+    const wk = days.slice(i, i + 7), band = BANDS[key(wk[0])];
+    html += '<section class="week">';
+    if (band) html += `<div class="band cat-${band[0]}"><b>${esc(band[1])}</b><span>${esc(band[2])}</span></div>`;
+    html += '<div class="grid">';
+    wk.forEach((d, j) => {
+      const k = key(d), p = plan(d), w = d.getDay(), idx = i + j;
+      const cls = ['day', w === 0 ? 'sun' : '', w === 6 ? 'sat' : '', p.hol ? 'hol' : '', k === todayKey ? 'today' : '', (!p.ev.length && !p.hol) ? 'empty' : ''].filter(Boolean).join(' ');
+      const first = d.getDate() === 1 || idx === 0;
+      const chips = p.ev.map(e => `<span class="chip cat-${e.cat}${e.ask ? ' ask' : ''}">${e.s ? `<time>${e.s}</time>` : ''}<span>${esc(e.short)}</span></span>`).join('');
+      html += `<button class="${cls}" data-i="${idx}" aria-label="${d.getMonth() + 1}월 ${d.getDate()}일 ${WD[w]}요일 일정 크게 보기">
+        <span class="dnum">${first ? (d.getMonth() + 1) + '/' : ''}${d.getDate()}<span class="wd">${WD[w]}</span>${p.hol ? `<small>${esc(p.hol)}</small>` : ''}</span>
+        <span class="chips">${chips}</span></button>`;
+    });
+    html += '</div></section>';
+  }
+  box.innerHTML = html;
+  box.querySelectorAll('.day').forEach(b => b.addEventListener('click', () => openDay(+b.dataset.i)));
+}
+
+const dlg = document.getElementById('dlg');
+let cur = 0;
+function openDay(i) {
+  cur = i;
+  const d = days[i], p = plan(d), w = d.getDay();
+  document.getElementById('dTitle').textContent = `${d.getMonth() + 1}월 ${d.getDate()}일 ${WD[w]}요일`;
+  document.getElementById('dSub').textContent = [p.hol, p.title].filter(Boolean).join(' · ');
+  let html = '';
+  if (p.go || p.back) html += `<dl class="route">${p.go ? `<dt>등교</dt><dd>${esc(p.go)}</dd>` : ''}${p.back ? `<dt>하교</dt><dd>${esc(p.back)}</dd>` : ''}</dl>`;
+  if (p.ev.length) {
+    html += '<ol class="tl">' + p.ev.map(e => {
+      const t = e.s ? (e.e ? `${e.s}~${e.e}` : e.s) : (e.e ? `~${e.e}` : '시간 확인');
+      return `<li class="cat-${e.cat}"><time class="${e.s || e.e ? '' : 'none'}">${t}</time><div><strong>${esc(e.label)}</strong>${e.sub ? `<small>${esc(e.sub)}</small>` : ''}</div></li>`;
+    }).join('') + '</ol>';
+  } else {
+    html += `<p class="none-msg">${p.hol ? '공휴일입니다. 정해진 일정이 없습니다.' : '정해진 일정이 없습니다.'}</p>`;
+  }
+  if (p.notes.length) html += '<ul class="notes">' + p.notes.map(n => `<li>${esc(n)}</li>`).join('') + '</ul>';
+  document.getElementById('dBody').innerHTML = html;
+  document.getElementById('dPrev').disabled = i === 0;
+  document.getElementById('dNext').disabled = i === days.length - 1;
+  if (!dlg.open) dlg.showModal();
+}
+document.getElementById('dClose').onclick = () => dlg.close();
+document.getElementById('dPrev').onclick = () => { if (cur > 0) openDay(cur - 1); };
+document.getElementById('dNext').onclick = () => { if (cur < days.length - 1) openDay(cur + 1); };
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+dlg.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft' && cur > 0) openDay(cur - 1);
+  if (e.key === 'ArrowRight' && cur < days.length - 1) openDay(cur + 1);
+});
+render();
+</script>
+</body>
+</html>
