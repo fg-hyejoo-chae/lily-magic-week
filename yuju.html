@@ -109,6 +109,12 @@ dialog::backdrop { background: rgba(10, 18, 28, .55); }
 .tl time { font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .tl time.none { font-size: .9rem; font-weight: 600; color: var(--muted); }
 .tl strong { font-size: 1.15rem; font-weight: 600; display: block; }
+.maplink { font: inherit; font-size: 1.15rem; font-weight: 600; display: block; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+.maplink span { margin-left: 8px; padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; font-size: .75rem; font-weight: 600; opacity: .75; }
+.mapbox { margin-top: 8px; }
+.mapbox p { margin: 0 0 6px; font-size: .88rem; color: var(--muted); }
+.mapbox iframe { display: block; width: 100%; height: 220px; border: 0; border-radius: 10px; }
+.mapbox a { display: inline-block; margin-top: 6px; font-size: .88rem; color: inherit; }
 .tl small { display: block; color: var(--muted); font-size: .88rem; }
 .none-msg { color: var(--muted); font-size: 1.05rem; padding: 8px 0; }
 .notes { margin: 0; padding-left: 18px; color: var(--muted); font-size: .92rem; display: flex; flex-direction: column; gap: 3px; }
@@ -180,7 +186,7 @@ const HOLIDAYS = { '2027-01-01': '신정', '2027-02-06': '설 연휴', '2027-02-
 
 const CATS = [
   ['camp', '대광 영어캠프'], ['music', '악기캠프'], ['cheer', '치어리더팀 캠프'], ['care', '맞춤형 늘봄'], ['move', '등하교'],
-  ['piano', '피아노'], ['swim', '수영'], ['math', '소마수학'], ['art', '미술'], ['read', '리딩클럽'], ['ski', '스키'], ['school', '학교']
+  ['piano', '피아노'], ['swim', '수영'], ['math', '소마수학'], ['art', '미술'], ['read', '리딩스쿨'], ['ski', '스키'], ['school', '학교']
 ];
 
 // 주마다 달력 위에 붙는 띠
@@ -254,14 +260,14 @@ function plan(d) {
   if (k === '2027-01-19') ev.unshift({ s: '', cat: 'ski', label: '스키', short: '스키', sub: '유주·휘성 · 출발과 도착 시간 확인 필요', ask: true });
   if (k === '2027-02-15') ev.unshift({ s: '', cat: 'ski', label: '스키', short: '스키', sub: '유주·윤·휘성 · 출발과 도착 시간 확인 필요', ask: true });
 
-  // 리딩클럽 영어학원: 1월 13일부터 수·금 3~4시
+  // 리딩스쿨 영어학원: 1월 13일부터 수·금 3시~4시 반
   if (weekday && k >= '2027-01-13' && (w === 3 || w === 5)) {
-    const r = { s: '15:00', e: '16:00', cat: 'read', label: '리딩클럽 영어학원', short: '리딩클럽' };
+    const r = { s: '15:00', e: '16:30', cat: 'read', label: '리딩스쿨 영어학원', short: '리딩스쿨', addr: '서울 동대문구 전농로11길 79 2층' };
     if (k === '2027-01-13') r.sub = '첫 수업';
     if (between(k, '2027-01-25', '2027-02-11')) {
       // 개학 후 수·금: 2시 50분에 셔틀에서 내려 바로 영어학원
-      back = '셔틀 · 14:50 하차 후 리딩클럽으로';
-      ev.push({ s: '14:50', cat: 'move', label: '셔틀 하차', short: '셔틀 하교', sub: '내려서 바로 리딩클럽으로' });
+      back = '셔틀 · 14:50 하차 후 리딩스쿨으로';
+      ev.push({ s: '14:50', cat: 'move', label: '셔틀 하차', short: '셔틀 하교', sub: '내려서 바로 리딩스쿨으로' });
     }
     ev.push(r);
   }
@@ -331,16 +337,29 @@ function openDay(i) {
   if (p.ev.length) {
     html += '<ol class="tl">' + p.ev.map(e => {
       const t = e.s ? (e.e ? `${e.s}~${e.e}` : e.s) : (e.e ? `~${e.e}` : '시간 확인');
-      return `<li class="cat-${e.cat}"><time class="${e.s || e.e ? '' : 'none'}">${t}</time><div><strong>${esc(e.label)}</strong>${e.sub ? `<small>${esc(e.sub)}</small>` : ''}</div></li>`;
+      const name = e.addr ? `<button type="button" class="maplink" data-addr="${esc(e.addr)}" aria-expanded="false">${esc(e.label)}<span>지도</span></button>` : `<strong>${esc(e.label)}</strong>`;
+      return `<li class="cat-${e.cat}"><time class="${e.s || e.e ? '' : 'none'}">${t}</time><div>${name}${e.sub ? `<small>${esc(e.sub)}</small>` : ''}</div></li>`;
     }).join('') + '</ol>';
   } else {
     html += `<p class="none-msg">${p.hol ? '공휴일입니다. 정해진 일정이 없습니다.' : '정해진 일정이 없습니다.'}</p>`;
   }
   if (p.notes.length) html += '<ul class="notes">' + p.notes.map(n => `<li>${esc(n)}</li>`).join('') + '</ul>';
   document.getElementById('dBody').innerHTML = html;
+  document.querySelectorAll('#dBody .maplink').forEach(b => b.addEventListener('click', () => toggleMap(b)));
   document.getElementById('dPrev').disabled = i === 0;
   document.getElementById('dNext').disabled = i === days.length - 1;
   if (!dlg.open) dlg.showModal();
+}
+// 장소가 있는 일정을 누르면 그 아래에 지도를 펼침
+function toggleMap(btn) {
+  const box = btn.parentElement, old = box.querySelector('.mapbox');
+  if (old) { old.remove(); btn.setAttribute('aria-expanded', 'false'); return; }
+  const addr = btn.dataset.addr, q = encodeURIComponent(addr.replace(/\s*\d+층$/, ''));
+  const div = document.createElement('div');
+  div.className = 'mapbox';
+  div.innerHTML = `<p>${esc(addr)}</p><iframe title="${esc(addr)} 지도" loading="lazy" src="https://maps.google.com/maps?q=${q}&z=17&hl=ko&output=embed"></iframe><a href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener">네이버 지도에서 열기</a>`;
+  box.appendChild(div);
+  btn.setAttribute('aria-expanded', 'true');
 }
 document.getElementById('dClose').onclick = () => dlg.close();
 document.getElementById('dPrev').onclick = () => { if (cur > 0) openDay(cur - 1); };
