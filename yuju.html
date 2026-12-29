@@ -279,7 +279,8 @@ function plan(d) {
   if (weekday) {
     if (w === 4 && between(k, '2027-01-14', '2027-01-21'))
       ev.push({ s: '15:00', e: '16:25', cat: 'art', label: '미술', short: '미술', sub: '85분 · 방학 동안 3시 등원' });
-    if (w === 1 || w === 2 || w === 4) {
+    if (k === '2026-12-31') ev.push({ s: '', t: '쉬는 날', cat: 'piano', label: '피아노 방학', short: '피아노 방학', sub: '이날은 피아노 수업 없음' });
+    if ((w === 1 || w === 2 || w === 4) && k !== '2026-12-31') {
       const p = { s: '16:30', e: '17:20', cat: 'piano', label: '피아노', short: '피아노', sub: '50분' };
       if (k === '2027-01-04' || k === '2027-01-05') { p.sub = '50분 · 4시 반 하원과 시간이 겹침 · 확인 필요'; p.ask = true; }
       if (k === '2027-01-19' || k === '2027-02-15') { p.s = '17:00'; p.e = '17:50'; p.sub = '50분 · 스키 가는 날은 5시'; }
@@ -336,7 +337,7 @@ function openDay(i) {
   if (p.go || p.back) html += `<dl class="route">${p.go ? `<dt>등교</dt><dd>${esc(p.go)}</dd>` : ''}${p.back ? `<dt>하교</dt><dd>${esc(p.back)}</dd>` : ''}</dl>`;
   if (p.ev.length) {
     html += '<ol class="tl">' + p.ev.map(e => {
-      const t = e.s ? (e.e ? `${e.s}~${e.e}` : e.s) : (e.e ? `~${e.e}` : '시간 확인');
+      const t = e.t || (e.s ? (e.e ? `${e.s}~${e.e}` : e.s) : (e.e ? `~${e.e}` : '시간 확인'));
       const name = e.addr ? `<button type="button" class="maplink" data-addr="${esc(e.addr)}" aria-expanded="false">${esc(e.label)}<span>지도</span></button>` : `<strong>${esc(e.label)}</strong>`;
       return `<li class="cat-${e.cat}"><time class="${e.s || e.e ? '' : 'none'}">${t}</time><div>${name}${e.sub ? `<small>${esc(e.sub)}</small>` : ''}</div></li>`;
     }).join('') + '</ol>';
